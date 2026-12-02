@@ -1,0 +1,33 @@
+name: Windows physical lab package
+on:
+  pull_request:
+    paths:
+      - 'tools/physical*'
+      - 'tools/characterize.ps1'
+      - '.github/workflows/physical-lab.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - run: cmake -S . -B build -A x64
+      - run: cmake --build build --config Release --target lep_physical_cpu lep_physical_gpu q8_dot_compare
+      - shell: powershell
+        run: |
+          & build/bin/lep_physical_cpu.exe > cpu-smoke.txt
+          if ($LASTEXITCODE -ne 0) { throw "CPU smoke failed" }
+          if ((Get-Content cpu-smoke.txt).Count -ne 40) { throw "Expected 40 samples" }
+          & build/bin/lep_physical_gpu.exe
+          if ($LASTEXITCODE -ne 0) { throw "Graphics smoke failed" }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: physical-lab-windows-x64
+          path: |
+            build/bin/lep_physical_cpu.exe
+            build/bin/lep_physical_gpu.exe
+            build/bin/q8_dot_compare.exe
+            tools/characterize.ps1
+            build/build-config-Release.txt
