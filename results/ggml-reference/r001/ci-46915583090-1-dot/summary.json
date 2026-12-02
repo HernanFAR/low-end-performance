@@ -1,0 +1,8 @@
+{
+  "schema": "lep.upstream-summary.v1",
+  "run_id": "ci-46915583090-1-dot",
+  "kind": "dot",
+  "status": "incomplete",
+  "exit_code": 3,
+  "error": "dot reference failed"
+}

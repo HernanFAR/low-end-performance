@@ -1,0 +1,1 @@
+{"kind":"quantization","blocks":1024,"scalar_ref_block_mismatches":1024,"cpu_vs_ref_code_differences":3,"cpu_vs_ref_scale_differences":0}

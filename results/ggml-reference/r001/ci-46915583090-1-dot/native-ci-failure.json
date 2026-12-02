@@ -1,0 +1,39 @@
+{
+  "schema": "lep.native-failure-excerpt.v1",
+  "run_id": 46915582735,
+  "head": "70f3876c6594b4dd3e6ca0f808c952e2606bc1c1",
+  "jobs": {
+    "143582506116": [
+      "2026-12-02T15:31:43.3989880Z     Start 4: q8_quantizer_contract",
+      "2026-12-02T15:31:43.4127358Z 4/4 Test #4: q8_quantizer_contract ............***Failed    0.01 sec",
+      "2026-12-02T15:31:43.4128683Z line 26: lep_q8_scale(b)==0x3c00&&lep_i8(b[2])==127&&lep_i8(b[3])==-127&& lep_i8(b[4])==1&&lep_i8(b[5])==-1",
+      "2026-12-02T15:31:43.4132128Z 75% tests passed, 1 tests failed out of 4",
+      "2026-12-02T15:31:43.4151114Z \t  4 - q8_quantizer_contract (Failed)",
+      "2026-12-02T15:31:43.4789206Z ##[error]Process completed with exit code 8."
+    ],
+    "143582506633": [
+      "2026-12-02T15:31:48.9478834Z     Start 4: q8_quantizer_contract",
+      "2026-12-02T15:31:48.9527687Z 4/4 Test #4: q8_quantizer_contract ............***Failed    0.00 sec",
+      "2026-12-02T15:31:48.9527914Z line 22: b[i]==0",
+      "2026-12-02T15:31:48.9532818Z 75% tests passed, 1 tests failed out of 4",
+      "2026-12-02T15:31:48.9534257Z \t  4 - q8_quantizer_contract (Failed)",
+      "2026-12-02T15:31:49.0454514Z ##[error]Process completed with exit code 1."
+    ],
+    "143582506642": [
+      "2026-12-02T15:31:35.4802451Z     Start 4: q8_quantizer_contract",
+      "2026-12-02T15:31:35.4815647Z 4/4 Test #4: q8_quantizer_contract ............***Failed    0.00 sec",
+      "2026-12-02T15:31:35.4816048Z line 22: b[i]==0",
+      "2026-12-02T15:31:35.4817474Z 75% tests passed, 1 tests failed out of 4",
+      "2026-12-02T15:31:35.4819946Z \t  4 - q8_quantizer_contract (Failed)",
+      "2026-12-02T15:31:35.5134243Z ##[error]Process completed with exit code 8."
+    ],
+    "143582506835": [
+      "2026-12-02T15:31:22.7449262Z     Start 4: q8_quantizer_contract",
+      "2026-12-02T15:31:22.7463302Z 4/4 Test #4: q8_quantizer_contract ............***Failed    0.00 sec",
+      "2026-12-02T15:31:22.7464169Z line 25: lep_q8_scale(b)==0x3c00&&lep_i8(b[2])==127&&lep_i8(b[3])==-127&& lep_i8(b[4])==1&&lep_i8(b[5])==-1",
+      "2026-12-02T15:31:22.7466321Z 75% tests passed, 1 tests failed out of 4",
+      "2026-12-02T15:31:22.7468623Z \t  4 - q8_quantizer_contract (Failed)",
+      "2026-12-02T15:31:22.7784968Z ##[error]Process completed with exit code 8."
+    ]
+  }
+}
