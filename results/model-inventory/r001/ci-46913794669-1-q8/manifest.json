@@ -1,0 +1,29 @@
+{
+  "schema": "lep.inventory-run.v1",
+  "run_id": "ci-46913794669-1-q8",
+  "commit": "b0d17883d538210b58f021ad9863b642f86841a4",
+  "contract": "docs/research/gguf-reader-r001.md",
+  "model": {
+    "tag": "qwen3:0.6b-q8_0",
+    "manifest_id_prefix": "f6358994266d",
+    "gguf_sha256": "31db9797248620627b127c47c75caa76ec2ce9b7de9dc0f2faca02ba59615818",
+    "status": "declared by local Ollama; actual bytes not yet verified"
+  },
+  "binary_sha256": "992556264f67e565e15450cdbd79b17adf1e7fb8cd93cf08d835a0e09db698a6",
+  "source_sha256": {
+    "src/gguf.c": "77b76c77df866987d61e6d04d60b49c5c1f57f24b99f0757291b5a390a6832c9",
+    "src/qwen_inventory.c": "5e9e3886140528a08c591d67030c86d836cf53486db7271c9236178f36ce898d",
+    "include/lep/gguf.h": "42e850143f61332d0fd7ca051d2f59ae47e8cab25a426aa35c9fd13e087a86d5",
+    "tools/gguf_inventory.c": "928231952c2004b620f8f4531e498081893b975ba54dd875a3ae819f2d755c94",
+    "tools/fetch_model.py": "982e8b9ff0fa55237d82601412920c950a9d2935ce42d4c88757612903f7b462",
+    "tools/run_inventory.py": "a09b04850079501edc28d89fcbbf2258deb95d1997af2eb5b01a83b06c67bcaf",
+    "references/lock.json": "f36f43e20db8812b191bdea17fc473b7ad77a3f4140992a7a1006d9ae8bb75fa"
+  },
+  "ci": {
+    "GITHUB_RUN_ID": "46913794669",
+    "GITHUB_RUN_ATTEMPT": "1",
+    "RUNNER_OS": "Linux",
+    "ImageOS": "ubuntu24",
+    "ImageVersion": "20261129.29.1"
+  }
+}
