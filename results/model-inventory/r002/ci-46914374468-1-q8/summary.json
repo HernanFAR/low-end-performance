@@ -1,0 +1,17 @@
+{
+  "schema": "lep.inventory-summary.v1",
+  "run_id": "ci-46914374468-1-q8",
+  "status": "completed",
+  "fetch_exit": 0,
+  "verified_model_sha256": "31db9797248620627b127c47c75caa76ec2ce9b7de9dc0f2faca02ba59615818",
+  "inventory_exit": 0,
+  "file_size": 832278240,
+  "tensor_count": 311,
+  "parameter_count_derived": 751632384,
+  "type_counts": {
+    "0": 113,
+    "1": 28,
+    "8": 170
+  },
+  "inventory_sha256": "ac64311a4b82df8e953b813e4a22e1fdf3f203b0b4ad2b15520ce7a575024047"
+}
