@@ -1,0 +1,44 @@
+name: Real Qwen forward and logits differential
+on:
+  pull_request:
+    paths:
+      - 'src/qwen06.c'
+      - 'include/lep/qwen06.h'
+      - 'benchmarks/qwen-forward/**'
+      - 'tools/run_forward.py'
+      - '.github/workflows/qwen-forward.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  forward:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=gcc
+      - run: cmake --build build --target qwen_forward_bench test_qwen_layer --parallel 2
+      - run: ctest --test-dir build -R qwen_layer_contract --output-on-failure
+      - run: python tools/run_forward.py --kind bench --build build --run-id ci-${{ github.run_id }}-${{ github.run_attempt }}-bench
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: ggml-org/llama.cpp
+          ref: 52f6e0247a5a7b0aecaa8e70ac128f6942899c4c
+          path: .cache/llama.cpp
+          persist-credentials: false
+      - run: cmake -S benchmarks/qwen-forward/r001 -B build-forward-diff -DCMAKE_BUILD_TYPE=Release -DLEP_UPSTREAM="$PWD/.cache/llama.cpp" -DCMAKE_C_COMPILER=gcc -DCMAKE_CXX_COMPILER=g++
+      - run: cmake --build build-forward-diff --target qwen_forward_diff --parallel 2
+      - run: python tools/run_forward.py --kind diff --build build-forward-diff --upstream .cache/llama.cpp --run-id ci-${{ github.run_id }}-${{ github.run_attempt }}-diff
+      - name: Read-only evidence export
+        if: always()
+        run: python tools/export_ci_evidence.py --root results-local
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: qwen-forward-${{ github.run_id }}-${{ github.run_attempt }}
+          path: results-local/
+          if-no-files-found: warn
+          retention-days: 90

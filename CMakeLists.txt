@@ -75,3 +75,11 @@ add_test(NAME transformer_reference_contract COMMAND test_transformer)
 
 add_executable(transformer_reference_bench benchmarks/transformer/r001/bench.c)
 target_link_libraries(transformer_reference_bench PRIVATE lep_transformer)
+
+add_library(lep_qwen06 STATIC src/qwen06.c)
+target_link_libraries(lep_qwen06 PUBLIC lep_transformer)
+add_executable(test_qwen_layer tests/test_qwen_layer.c)
+target_link_libraries(test_qwen_layer PRIVATE lep_qwen06)
+add_test(NAME qwen_layer_contract COMMAND test_qwen_layer)
+add_executable(qwen_forward_bench benchmarks/qwen-forward/r001/bench.c)
+target_link_libraries(qwen_forward_bench PRIVATE lep_qwen06)
