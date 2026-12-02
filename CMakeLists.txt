@@ -32,3 +32,23 @@ target_link_libraries(q8_dot_v0001 PRIVATE lep_scalar)
 # Capture the actual CMake compiler identity and flags for each configured build.
 file(GENERATE OUTPUT "${CMAKE_BINARY_DIR}/build-config-$<CONFIG>.txt" CONTENT
 "compiler=${CMAKE_C_COMPILER}\ncompiler_id=${CMAKE_C_COMPILER_ID}\ncompiler_version=${CMAKE_C_COMPILER_VERSION}\nconfig=$<CONFIG>\nflags=${CMAKE_C_FLAGS}\nrelease_flags=${CMAKE_C_FLAGS_RELEASE}\ndebug_flags=${CMAKE_C_FLAGS_DEBUG}\nsanitizer=${LEP_SANITIZE}\ncompile_options=$<JOIN:$<TARGET_PROPERTY:lep_scalar,COMPILE_OPTIONS>, >\n")
+
+if(CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64|amd64|x64|i[3-6]86)$")
+  add_library(lep_avx2 STATIC src/q8_avx2.c)
+  target_link_libraries(lep_avx2 PUBLIC lep_scalar)
+  if(MSVC)
+    target_compile_options(lep_avx2 PRIVATE /arch:AVX2)
+  else()
+    target_compile_options(lep_avx2 PRIVATE -mavx2)
+  endif()
+  add_library(lep_cpu_features STATIC src/cpu_features.c)
+  target_link_libraries(lep_cpu_features PUBLIC lep_scalar)
+  add_executable(test_avx2 tests/test_avx2.c)
+  target_link_libraries(test_avx2 PRIVATE lep_avx2 lep_cpu_features)
+  add_test(NAME avx2_differential COMMAND test_avx2)
+  set_tests_properties(avx2_differential PROPERTIES SKIP_RETURN_CODE 77)
+  add_executable(q8_dot_compare benchmarks/q8-dot/r002/compare.c)
+  target_link_libraries(q8_dot_compare PRIVATE lep_avx2 lep_cpu_features)
+  file(GENERATE OUTPUT "${CMAKE_BINARY_DIR}/avx2-config-$<CONFIG>.txt"
+    CONTENT "compile_options=$<JOIN:$<TARGET_PROPERTY:lep_avx2,COMPILE_OPTIONS>, >\n")
+endif()

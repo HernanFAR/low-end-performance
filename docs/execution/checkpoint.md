@@ -1,18 +1,25 @@
-# Checkpoint — corte inicial
+# Checkpoint — referencia verificada, candidato en curso
 
-Fecha: 2026-12-02. Base main: 3decec723937602244da975dbc2483cd4d90aa23. Rama research/benchmark-foundations. No merge autorizado por rutina.
+Base main: 3decec723937602244da975dbc2483cd4d90aa23. PR [#1](https://github.com/HernanFAR/low-end-performance/pull/1). Primer corte f3d0853b47e6405c736ae40d728f28efc311aea1; merge de prueba 49ce92c9e11132dbb77fc57f96ebe5a0f85bfbc8, mismo tree ba1da1c88536844e7ecf91f985f5c9302a060e23.
 
-Se consultaron programa acumulativo, investigación Qwen, inventario Alive Lab y procedimientos de Development (operations/BOOTSTRAP-code-development-and-verification.md y ci-cost-policy.md). No se localizó un procedimiento independiente bajo el nombre exacto autonomous-execution; se aplica el flujo operacional encontrado y el mandato del usuario.
+CI [46912110913](https://github.com/HernanFAR/low-end-performance/actions/runs/46912110913): GCC, Clang, MSVC, sanitizer success; CTest q8_oracle en cuatro jobs; colisión de run-id en tres. 81 muestras originales descargadas, ZIP hashes y hashes de samples verificados. Resultados r001 (ns/dot mediana):
+| Dimensión | GCC 13.3 AMD EPYC 7763 | Clang 18.1 Xeon 6975P-C | MSVC 19.44 EPYC 9V74 |
+|---:|---:|---:|---:|
+| 1024 | 702.97 | 630.61 | 899.68 |
+| 2048 | 1398.55 | 1268.88 | 1807.30 |
+| 3072 | 2100.90 | 1895.73 | 2723.10 |
 
-| ID | Estado | Evidencia / siguiente acción |
-|---|---|---|
-| A01 | verified documental | docs/research/platforms/al-low-end-01-r001.md; sin medición nueva |
-| A02 | active | referencias de tags resueltas, hashes declarados; falta verificar bytes y revisión vendorizada de Ollama |
-| A03/A04 | active | C17/CMake y CI preparados; verificar jobs reales |
-| A05/A09 | active | benchmark-first r001 y runner append-only; falta verificar ejecución y durabilidad |
-| B01/B02 | active | binary16 y dot escalar; cuantizador y diferencial GGML pendientes |
-| resto | ready según dependencias / no iniciado | consultar grafo |
+No comparar compiladores entre runners diferentes. No extrapolar al i5. Los tres checksums y hashes de fixture coinciden. IDs de artefacto 15624195195 (GCC), 15624520112 (Clang), 15624060301 (MSVC). Se implementa recuperación read-only y transporte de evidencia para archivarlos íntegramente en Git; aún no se declara archivo durable hasta confirmar commit.
 
-Primera unidad: protocolo q8-dot/r001, v0001 escalar, fixtures, oráculo independiente, matriz CI y pruebas de colisión. No afirmar CI verde hasta comprobar HEAD y conclusión. No introducir variante optimizada hasta conservar baseline ejecutado. La prueba inicial es sintética y no certifica inferencia completa.
+| ID | Estado |
+|---|---|
+| A01 | verified documental, inventario r001 |
+| A02 | active; fuente Ollama b12734 y patch identificados, falta bytes |
+| A03/A04 | verified para corte f3d0853, GCC/Clang/MSVC y ASan/UBSan |
+| A05/A09 | active, r001 medido y colisión probada; archival y diferencial GGML pendientes |
+| B01/B02 | active, half decoder y dot escalar verificados; cuantizador pendiente |
+| C01 | active, v0002 widening AVX2 y r002 pareado definidos después de baseline r001; pendiente CI |
+| A06 | ready; lector GGUF acotado próximo |
+| demás | consultar grafo |
 
-Siguiente acción: abrir PR, inspeccionar CI, archivar evidencia de baseline sin sobrescribir, luego A06 (GGUF) y diferencial GGML. Probar descarga con SHA y explorar instrumentación en ramas independientes cuando estén habilitadas.
+Consultados procedimientos Development de verificación y CI. No se encontró documento exacto autonomous-execution. Mantener PR abierto; no merge automático. Siguiente: verificar r002, preservar muestras raw de ambos cortes en results/, luego A06/A07/A08 y cuantización de activaciones. No afirmar speedup físico.

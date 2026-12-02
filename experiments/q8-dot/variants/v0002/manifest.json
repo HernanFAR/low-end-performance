@@ -1,0 +1,13 @@
+{
+  "schema": "lep.variant.v1",
+  "experiment": "q8-dot",
+  "variant": "v0002",
+  "parents": [
+    "v0001"
+  ],
+  "benchmark": "benchmarks/q8-dot/r002",
+  "implementation": "src/q8_avx2.c",
+  "oracle": "src/q8_scalar.c; tests/test_q8.c",
+  "hypothesis": "AVX2 signed widening plus madd_epi16 reduces integer dot cost without saturation for full int8 domain",
+  "status": "candidate; not physical acceptance"
+}

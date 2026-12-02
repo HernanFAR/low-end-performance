@@ -42,6 +42,11 @@ jobs:
         run: python tests/test_evidence.py build
       - name: Baseline benchmark
         run: python tools/run_benchmark.py --build build --variant v0001 --run-id ci-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.name }}
+      - name: Paired AVX2 comparison
+        run: python tools/run_compare.py --build build --run-id ci-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.name }}
+      - name: Read-only evidence export
+        if: always()
+        run: python tools/export_ci_evidence.py --root results-local
       - name: Evidence summary
         if: always()
         shell: bash
@@ -64,3 +69,33 @@ jobs:
       - run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug -DLEP_SANITIZE=ON -DCMAKE_C_COMPILER=clang
       - run: cmake --build build --parallel 2
       - run: ctest --test-dir build --output-on-failure
+
+  recover_initial_baseline:
+    # One-time retrieval of the public synthetic r001 evidence; no write token.
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'research/benchmark-foundations'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Recover initial immutable archives
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -f results/q8-dot/v0001/ci-46912110913-1-gcc/manifest.json ] &&
+             [ -f results/q8-dot/v0001/ci-46912110913-1-clang/manifest.json ] &&
+             [ -f results/q8-dot/v0001/ci-46912110913-1-msvc/manifest.json ]; then
+            echo "Initial baseline already archived"
+            exit 0
+          fi
+          recover() {
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$1/zip" > "$RUNNER_TEMP/$1.zip"
+            python tools/export_ci_evidence.py --zip "$RUNNER_TEMP/$1.zip" --expected-sha256 "$2"
+          }
+          recover 15624195195 98134ed7e9a21bdfec796c863251305e1ebbd9850028ddac9e633bfa9d574369
+          recover 15624520112 da47e7b51e44b2af503857036e2ee4bb45051eca3e3c9cad391d193a793ef50f
+          recover 15624060301 9ad2b82d7e58c4d6bf915c9ea5c17d2450075a81834b3037c9891ba3c0d56c24

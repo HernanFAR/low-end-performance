@@ -11,7 +11,18 @@
     "repository": "https://github.com/ollama/ollama.git",
     "tag": "v0.40.19",
     "commit": "8ae8acb81afba9c3c67adf08190964eb7d1207ef",
-    "role": "reported local client and server version; actual vendored llama revision pending"
+    "role": "reported local client and server version; vendor base and patch identified, installed binary not independently audited",
+    "llama_cpp": {
+      "tag": "b12734",
+      "commit": "52f6e0247a5a7b0aecaa8e70ac128f6942899c4c",
+      "version_file": "LLAMA_CPP_VERSION",
+      "patches": [
+        {
+          "path": "llama/compat/001-llama-cpp-hooks.patch",
+          "git_blob": "e79903e3b1df5b50fda9a7d1154f1f4286f627bb"
+        }
+      ]
+    }
   },
   "models": [
     {
