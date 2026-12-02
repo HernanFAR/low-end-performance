@@ -1,0 +1,36 @@
+{
+  "schema": "lep.distribution-run.v1",
+  "run_id": "ci-46915113884-1-q8",
+  "commit": "fab084225e7dbcfdd668e747f7b7aa9f666e601b",
+  "model": {
+    "tag": "qwen3:0.6b-q8_0",
+    "manifest_id_prefix": "f6358994266d",
+    "gguf_sha256": "31db9797248620627b127c47c75caa76ec2ce9b7de9dc0f2faca02ba59615818",
+    "status": "declared by local Ollama; actual bytes not yet verified"
+  },
+  "contract": "docs/research/q8-distribution-r001.md",
+  "binary_sha256": "c8ea4bef173c67bb5af5fcb43be6298df1ae7f94a8183ea38fe55a092e164d7d",
+  "source_sha256": {
+    "src/q8_stats.c": "7ddb40b5d2917e2141605038474c20e27f7e5c79ee3a46a04a3b84f643b3b0e4",
+    "src/q8_scalar.c": "450b70b75c8479e133f4f5dea348acc08a43fefa8992ff891a8b5992a8e15255",
+    "src/gguf.c": "aa73c5116631a502d961a570ad2298145c16a070f15740cefa1e716e2a3a03b6",
+    "src/qwen_inventory.c": "56da2474927161ac865334ef0cc00be6ef059b8c466f496c5fd3cbe262ac6824",
+    "include/lep/q8_stats.h": "59117d501c93c4db67421f3d3a72f39a13a87a52f26f2c69290d3f46f503608e",
+    "include/lep/q8.h": "2c59762a39b23502cd7cee2e264bdc0a1d4c9d04f7ce8894355faa9ef558be8c",
+    "include/lep/gguf.h": "e8561c804901a2d9cdcaa17ba28d351fd3bf2eb44f1aa37e02d0db1bff0959c5",
+    "tools/q8_distribution.c": "f0db9c6a5a0a0b94cf5464d2d12da1503b6037a2f29b1c4e1a92fb72ee535020",
+    "tools/run_distribution.py": "46d4a699c79bb9c411203208bcd5ec449bfde0935204987121bb6f91fef2514d",
+    "tools/fetch_model.py": "982e8b9ff0fa55237d82601412920c950a9d2935ce42d4c88757612903f7b462",
+    "references/lock.json": "f36f43e20db8812b191bdea17fc473b7ad77a3f4140992a7a1006d9ae8bb75fa",
+    "tests/test_q8_stats.c": "eb8878b13cebe328324761aecdc59cb5fb10c61223d8365c5d110a12d57e8823",
+    "docs/research/q8-distribution-r001.md": "9e6436f0f52571ce87124069a610c653f9232c65f3a26b2e180b6d8c83b231a3",
+    "CMakeLists.txt": "3f8c067b2349764eb88c3664a11be6aa3b235c4ef71204fa8a8bc3aa807e0b7f"
+  },
+  "ci": {
+    "GITHUB_RUN_ID": "46915113884",
+    "GITHUB_RUN_ATTEMPT": "1",
+    "RUNNER_OS": "Linux",
+    "ImageOS": "ubuntu24",
+    "ImageVersion": "20261122.23.1"
+  }
+}

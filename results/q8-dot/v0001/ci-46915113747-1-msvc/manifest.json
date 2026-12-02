@@ -1,0 +1,57 @@
+{
+  "schema": "lep.run.v1",
+  "experiment": "q8-dot",
+  "variant": "v0001",
+  "variant_parent": null,
+  "benchmark_revision": "r001",
+  "oracle_revision": "r001",
+  "run_id": "ci-46915113747-1-msvc",
+  "created_utc": "2026-12-02T15:29:29.537088+00:00",
+  "commit": "fab084225e7dbcfdd668e747f7b7aa9f666e601b",
+  "dirty": false,
+  "binary_sha256": "1aaae7b900ad5e0121f58f08d43e2ee4986d9d9496b7886c23c525ead8b5e881",
+  "source_sha256": {
+    "src/q8_scalar.c": "8469c64abb38f438d30cccdb6436eea13ce3e2f650bf84fae162a5bb14831e99",
+    "src/fixture.c": "522e59f9accc5873eb00912a02906f4a7e3f997e0d948b38d1c1a12dd0fba56b",
+    "include/lep/q8.h": "cf44b8cd82be981233474096b6dffc51bb2f31f368afee2960b6450b2160a435",
+    "include/lep/fixture.h": "f2a6ee0237a366f9a485dc09e8115622158b6352b0d5607d428f6e4d5da403fc",
+    "benchmarks/q8-dot/r001/bench.c": "e99033ed5c3a116da9346fc33eec9afde61c73b8b60950eabd44d844271baded",
+    "benchmarks/q8-dot/r001/README.md": "51c974aa10a15030a3437e107f47bf1c0b7a631d4dce914e74a8841f53450dcb",
+    "tests/test_q8.c": "a3e74a3638c0f4569a1c027ffae6dff98f617a472a85c683933142dee992b2d8",
+    "CMakeLists.txt": "5d99b8b8935ab14a2b07888eff598796830efd73004cd5c0a74af7e92b6e1349",
+    "tools/run_benchmark.py": "7f5f3a0e6cbf71d324967e7c3ffd4481ac9d95a2c386f31a76b6e4795cf2aff5",
+    "experiments/q8-dot/variants/v0001/manifest.json": "0ddb6c113e3c16e1acd2bae37693b6738c4987b18e0c2248e98f6c628e457946"
+  },
+  "build_config": "compiler=C:/Program Files/Microsoft Visual Studio/2022/Enterprise/VC/Tools/MSVC/14.44.35207/bin/Hostx64/x64/cl.exe\ncompiler_id=MSVC\ncompiler_version=19.44.35230.0\nconfig=Release\nflags=/DWIN32 /D_WINDOWS\nrelease_flags=/O2 /Ob2 /DNDEBUG\ndebug_flags=/Zi /Ob0 /Od /RTC1\nsanitizer=OFF\ncompile_options=/W4 /WX /fp:strict\n",
+  "platform": "Windows-2022Server-10.0.20348-SP0",
+  "machine": "AMD64",
+  "cpu": {
+    "Name": "AMD EPYC 9V45 96-Core Processor                ",
+    "NumberOfCores": 2,
+    "NumberOfLogicalProcessors": 4
+  },
+  "logical_cpus": 4,
+  "backend": "scalar C",
+  "threads": 1,
+  "affinity": null,
+  "warmup": 2,
+  "samples_per_dimension": 9,
+  "seed": "0x8159a4d3 XOR dimension",
+  "model": "synthetic q8_0 blocks, no weights",
+  "context": null,
+  "physical_reference": false,
+  "ci": {
+    "GITHUB_RUN_ID": "46915113747",
+    "GITHUB_RUN_ATTEMPT": "1",
+    "GITHUB_JOB": "native",
+    "RUNNER_OS": "Windows",
+    "RUNNER_ARCH": "X64",
+    "ImageOS": "win22",
+    "ImageVersion": "20261123.376.1"
+  },
+  "limitations": [
+    "hot synthetic rows, not full model",
+    "temperature/power/background load not controlled",
+    "no physical DRAM counters"
+  ]
+}

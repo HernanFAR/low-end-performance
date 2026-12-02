@@ -1,0 +1,27 @@
+{
+  "schema": "lep.distribution-summary.v1",
+  "run_id": "ci-46915113884-1-q8",
+  "status": "completed",
+  "fetch_exit": 0,
+  "verified_model_sha256": "31db9797248620627b127c47c75caa76ec2ce9b7de9dc0f2faca02ba59615818",
+  "scan_exit": 0,
+  "distribution_sha256": "1b535aec60e1428e6a3cfef9eb085bf4bd1590d0e0f36e836aaabb76978c4632",
+  "q8_bytes": 767344640,
+  "q8_values": 722206720,
+  "blocks": 22568960,
+  "minus128": 0,
+  "zero_codes": 5537594,
+  "zero_scales": 0,
+  "nonfinite_scales": 0,
+  "zero_blocks": 0,
+  "code_entropy": 7.67562545,
+  "scale_entropy": 7.86030395,
+  "packed_bytes_estimates": [
+    822039958,
+    800410074,
+    787711892,
+    778629120
+  ],
+  "embedding_output_compared_bytes": 165306368,
+  "embedding_output_different_bytes": 0
+}
