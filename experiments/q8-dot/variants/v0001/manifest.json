@@ -1,0 +1,11 @@
+{
+  "schema": "lep.variant.v1",
+  "experiment": "q8-dot",
+  "variant": "v0001",
+  "parents": [],
+  "benchmark": "benchmarks/q8-dot/r001",
+  "implementation": "src/q8_scalar.c",
+  "oracle": "tests/test_q8.c",
+  "hypothesis": "reference independent of vector intrinsics, full signed int8 domain",
+  "status": "baseline; no performance improvement asserted"
+}

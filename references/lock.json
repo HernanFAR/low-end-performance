@@ -1,0 +1,30 @@
+{
+  "schema": "lep.references.v1",
+  "recorded": "2026-12-02",
+  "llama_cpp": {
+    "repository": "https://github.com/ggml-org/llama.cpp.git",
+    "tag": "b12758",
+    "commit": "5a09582d80600fb5b0a8966e870061bddc8a3732",
+    "role": "independent upstream reference, not asserted to match Ollama"
+  },
+  "ollama": {
+    "repository": "https://github.com/ollama/ollama.git",
+    "tag": "v0.40.19",
+    "commit": "8ae8acb81afba9c3c67adf08190964eb7d1207ef",
+    "role": "reported local client and server version; actual vendored llama revision pending"
+  },
+  "models": [
+    {
+      "tag": "qwen3:0.6b-q8_0",
+      "manifest_id_prefix": "f6358994266d",
+      "gguf_sha256": "31db9797248620627b127c47c75caa76ec2ce9b7de9dc0f2faca02ba59615818",
+      "status": "declared by local Ollama; actual bytes not yet verified"
+    },
+    {
+      "tag": "qwen3:0.6b-fp16",
+      "manifest_id_prefix": "626c9556a80f",
+      "gguf_sha256": "bc2421370aa09f86eedd8e57e5b5ff3d1200f4638623c749c2ec820c3b5bff97",
+      "status": "declared by local Ollama; actual bytes not yet verified"
+    }
+  ]
+}
