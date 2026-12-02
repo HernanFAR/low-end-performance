@@ -4,3 +4,5 @@
 /results-local/
 __pycache__/
 *.pyc
+
+/build-upstream/

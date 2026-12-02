@@ -1,0 +1,42 @@
+name: Pinned GGML and llama.cpp reference
+on:
+  pull_request:
+    paths:
+      - 'benchmarks/q8-dot/r003/**'
+      - 'src/q8_quant.c'
+      - 'include/lep/q8_quant.h'
+      - 'tools/run_upstream.py'
+      - '.github/workflows/upstream-reference.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  upstream:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: ggml-org/llama.cpp
+          ref: 52f6e0247a5a7b0aecaa8e70ac128f6942899c4c
+          path: .cache/llama.cpp
+          persist-credentials: false
+      - run: cmake -S benchmarks/q8-dot/r003 -B build-upstream -DCMAKE_BUILD_TYPE=Release -DLEP_UPSTREAM="$PWD/.cache/llama.cpp" -DCMAKE_C_COMPILER=gcc -DCMAKE_CXX_COMPILER=g++
+      - run: cmake --build build-upstream --target ggml_q8_reference --parallel 2
+      - run: python tools/run_upstream.py --kind dot --build build-upstream --upstream .cache/llama.cpp --run-id ci-${{ github.run_id }}-${{ github.run_attempt }}-dot
+      - run: cmake --build build-upstream --target llama-bench --parallel 2
+      - run: python tools/run_upstream.py --kind model --build build-upstream --upstream .cache/llama.cpp --run-id ci-${{ github.run_id }}-${{ github.run_attempt }}-model
+      - name: Read-only evidence export
+        if: always()
+        run: python tools/export_ci_evidence.py --root results-local
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: upstream-reference-${{ github.run_id }}-${{ github.run_attempt }}
+          path: results-local/
+          if-no-files-found: warn
+          retention-days: 90
