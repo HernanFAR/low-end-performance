@@ -2,7 +2,7 @@ name: Pinned GGML and llama.cpp reference
 on:
   pull_request:
     paths:
-      - 'benchmarks/q8-dot/r003/**'
+      - 'benchmarks/q8-dot/r004/**'
       - 'src/q8_quant.c'
       - 'include/lep/q8_quant.h'
       - 'tools/run_upstream.py'
@@ -25,7 +25,7 @@ jobs:
           ref: 52f6e0247a5a7b0aecaa8e70ac128f6942899c4c
           path: .cache/llama.cpp
           persist-credentials: false
-      - run: cmake -S benchmarks/q8-dot/r003 -B build-upstream -DCMAKE_BUILD_TYPE=Release -DLEP_UPSTREAM="$PWD/.cache/llama.cpp" -DCMAKE_C_COMPILER=gcc -DCMAKE_CXX_COMPILER=g++
+      - run: cmake -S benchmarks/q8-dot/r004 -B build-upstream -DCMAKE_BUILD_TYPE=Release -DLEP_UPSTREAM="$PWD/.cache/llama.cpp" -DCMAKE_C_COMPILER=gcc -DCMAKE_CXX_COMPILER=g++
       - run: cmake --build build-upstream --target ggml_q8_reference --parallel 2
       - run: python tools/run_upstream.py --kind dot --build build-upstream --upstream .cache/llama.cpp --run-id ci-${{ github.run_id }}-${{ github.run_attempt }}-dot
       - run: cmake --build build-upstream --target llama-bench --parallel 2

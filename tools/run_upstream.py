@@ -32,13 +32,13 @@ def main():
     if not binary.is_file():p.error("missing binary: "+str(binary))
     run=a.run_id or dt.datetime.now(dt.timezone.utc).strftime("%Y%m%dT%H%M%SZ")+"-"+uuid.uuid4().hex
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,159}",run):p.error("bad run-id")
-    dest=a.output_root.resolve()/("ggml-reference" if a.kind=="dot" else "llama-reference")/"r001"/run
+    dest=a.output_root.resolve()/("ggml-reference" if a.kind=="dot" else "llama-reference")/"r002"/run
     dest.mkdir(parents=True,exist_ok=False)
     model=next(x for x in lock["models"] if x["tag"]=="qwen3:0.6b-q8_0")
     cache=(build/"CMakeCache.txt").read_text().splitlines()
     flags=[x for x in cache if re.match(r"(?:GGML_|LLAMA_BUILD_|LLAMA_OPENSSL|CMAKE_(?:C|CXX)_COMPILER|CMAKE_(?:C|CXX)_FLAGS|CMAKE_BUILD_TYPE|BUILD_SHARED_LIBS)",x)]
     write_json(dest/"manifest.json",{"schema":"lep.upstream-run.v1","run_id":run,"kind":a.kind,"commit":git("rev-parse","HEAD"),
-        "upstream_commit":rev,"upstream_tag":"b12734","benchmark":"benchmarks/q8-dot/r003/README.md",
+        "upstream_commit":rev,"upstream_tag":"b12734","benchmark":"benchmarks/q8-dot/r004/README.md",
         "binary_sha256":sha(binary),"model":model if a.kind=="model" else None,"build_config":flags,
         "platform":platform.platform(),"cpu":cpu(),"logical_cpus":os.cpu_count(),
         "affinity":sorted(os.sched_getaffinity(0)) if hasattr(os,"sched_getaffinity") else None,

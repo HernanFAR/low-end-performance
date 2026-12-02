@@ -24,6 +24,7 @@ int main(void){
     CHECK(lep_q8_quantize_ref_block(x,b));
     CHECK(lep_q8_scale(b)==0x3c00&&lep_i8(b[2])==127&&lep_i8(b[3])==-127&&
           lep_i8(b[4])==1&&lep_i8(b[5])==-1);
+    for(unsigned i=6;i<34;++i)CHECK(b[i]==0);
     memcpy(old,b,34);x[4]=INFINITY;
     CHECK(!lep_q8_quantize_ref_block(x,b)&&memcmp(old,b,34)==0);
     x[4]=NAN;CHECK(!lep_q8_quantize_ref_block(x,b)&&memcmp(old,b,34)==0);

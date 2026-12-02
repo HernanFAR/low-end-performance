@@ -35,7 +35,7 @@ int lep_q8_quantize_ref_block(const float x[32],uint8_t out[34]){
     for(unsigned i=0;i<32;++i){
         float q=roundf(x[i]*id);
         if(!isfinite(q)||q< -127.0f||q>127.0f)return 0;
-        b[i]=(uint8_t)(int)q;
+        b[i+2]=(uint8_t)(int)q;
     }
     memcpy(out,b,sizeof b);return 1;
 }
