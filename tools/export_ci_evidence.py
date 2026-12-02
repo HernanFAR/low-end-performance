@@ -12,7 +12,7 @@ import re
 import sys
 import zipfile
 
-SAFE=re.compile(r"q8-dot/(?:v[0-9]{4}/|comparisons/r[0-9]{3}/)[A-Za-z0-9][A-Za-z0-9._-]{0,159}/(?:manifest\.json|samples\.jsonl|summary\.json|stderr\.log)\Z")
+SAFE=re.compile(r"(?:q8-dot/(?:v[0-9]{4}/|comparisons/r[0-9]{3}/)|model-inventory/r[0-9]{3}/)[A-Za-z0-9][A-Za-z0-9._-]{0,159}/(?:manifest\.json|samples\.jsonl|summary\.json|inventory\.json|stderr\.log)\Z")
 MAX_FILE=65536
 MAX_TOTAL=1048576
 

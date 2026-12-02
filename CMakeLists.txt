@@ -52,3 +52,11 @@ if(CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64|amd64|x64|i[3-6]86)$")
   file(GENERATE OUTPUT "${CMAKE_BINARY_DIR}/avx2-config-$<CONFIG>.txt"
     CONTENT "compile_options=$<JOIN:$<TARGET_PROPERTY:lep_avx2,COMPILE_OPTIONS>, >\n")
 endif()
+
+add_library(lep_gguf STATIC src/gguf.c src/qwen_inventory.c)
+target_include_directories(lep_gguf PUBLIC include)
+add_executable(gguf_inventory tools/gguf_inventory.c)
+target_link_libraries(gguf_inventory PRIVATE lep_gguf)
+add_executable(test_gguf tests/test_gguf.c)
+target_link_libraries(test_gguf PRIVATE lep_gguf)
+add_test(NAME gguf_inventory_contract COMMAND test_gguf)

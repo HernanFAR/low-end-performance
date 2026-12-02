@@ -1,0 +1,50 @@
+name: Locked Qwen GGUF inventory
+on:
+  pull_request:
+    paths:
+      - 'src/gguf.c'
+      - 'src/qwen_inventory.c'
+      - 'include/lep/gguf.h'
+      - 'tools/gguf_inventory.c'
+      - 'tools/fetch_model.py'
+      - 'tools/run_inventory.py'
+      - 'references/lock.json'
+      - '.github/workflows/model-inventory.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'src/gguf.c'
+      - 'src/qwen_inventory.c'
+      - 'include/lep/gguf.h'
+      - 'tools/gguf_inventory.c'
+      - 'tools/fetch_model.py'
+      - 'tools/run_inventory.py'
+      - 'references/lock.json'
+      - '.github/workflows/model-inventory.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  qwen_q8:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=gcc
+      - run: cmake --build build --target gguf_inventory test_gguf --parallel 2
+      - run: ctest --test-dir build -R gguf_inventory_contract --output-on-failure
+      - name: Verify exact public Q8 blob and full inventory
+        run: python tools/run_inventory.py --build build --tag qwen3:0.6b-q8_0 --run-id ci-${{ github.run_id }}-${{ github.run_attempt }}-q8
+      - name: Read-only evidence export
+        if: always()
+        run: python tools/export_ci_evidence.py --root results-local
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: qwen-inventory-${{ github.run_id }}-${{ github.run_attempt }}
+          path: results-local/
+          if-no-files-found: warn
+          retention-days: 90
