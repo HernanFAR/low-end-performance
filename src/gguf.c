@@ -107,6 +107,9 @@ static const char *const fields[LEP_QWEN_FIELDS]={
     "qwen3.feed_forward_length","qwen3.context_length","general.parameter_count",
     "qwen3.rope.freq_base","qwen3.attention.layer_norm_rms_epsilon"
 };
+const char *lep_qwen_field_name(unsigned i) {
+    return i<LEP_QWEN_FIELDS?fields[i]:NULL;
+}
 static int read_metadata(reader *r,lep_gguf_inventory *inv) {
     int has_alignment=0;
     for(uint64_t i=0;i<inv->metadata_count;++i) {
@@ -159,8 +162,8 @@ static int tensor_size(reader *r,lep_gguf_tensor *t) {
         if(n>UINT64_MAX/t->dims[i])return fail(r,"tensor element overflow");
         n*=t->dims[i];
     }
-    if(n>UINT64_MAX/width)return fail(r,"tensor byte overflow");
-    t->bytes=n*width;return 1;
+    if(n>UINT64_MAX/width||n>UINT64_MAX/block)return fail(r,"tensor byte/element overflow");
+    t->bytes=n*width;t->elements=n*block;return 1;
 }
 static int by_offset(const void *a,const void *b) {
     uint64_t x=((const lep_gguf_tensor *)a)->offset,y=((const lep_gguf_tensor *)b)->offset;
@@ -199,6 +202,8 @@ int lep_gguf_read(FILE *f,lep_gguf_inventory *out,char *error,size_t cap) {
             if(!t->dims[d]||t->dims[d]>INT64_MAX){fail(&r,"invalid dimension");goto bad;}
         }
         if(!u32(&r,&t->type)||!u64(&r,&t->offset)||!tensor_size(&r,t))goto bad;
+        if(t->elements>UINT64_MAX-out->parameter_count_derived){fail(&r,"parameter count overflow");goto bad;}
+        out->parameter_count_derived+=t->elements;
         if(t->offset%out->alignment){fail(&r,"unaligned tensor offset");goto bad;}
         for(size_t j=0;j<i;++j)if(!strcmp(out->tensors[j].name,t->name)){fail(&r,"duplicate tensor name");goto bad;}
     }

@@ -23,12 +23,12 @@ def main():
     if not binary.is_file():p.error("inventory binary absent")
     run=a.run_id or dt.datetime.now(dt.timezone.utc).strftime("%Y%m%dT%H%M%SZ")+"-"+uuid.uuid4().hex
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,159}",run):p.error("bad run-id")
-    dest=a.output_root.resolve()/"model-inventory"/"r001"/run
+    dest=a.output_root.resolve()/"model-inventory"/"r002"/run
     dest.mkdir(parents=True,exist_ok=False)
     lock=json.loads((ROOT/"references/lock.json").read_text())
     item=next(x for x in lock["models"] if x["tag"]==a.tag)
     write_json(dest/"manifest.json",{"schema":"lep.inventory-run.v1","run_id":run,"commit":git("rev-parse","HEAD"),
-        "contract":"docs/research/gguf-reader-r001.md","model":item,"binary_sha256":sha(binary),
+        "contract":"docs/research/gguf-reader-r002.md","model":item,"binary_sha256":sha(binary),
         "source_sha256":{s:sha(ROOT/s) for s in ("src/gguf.c","src/qwen_inventory.c","include/lep/gguf.h",
          "tools/gguf_inventory.c","tools/fetch_model.py","tools/run_inventory.py","references/lock.json")},
         "ci":{k:os.getenv(k) for k in ("GITHUB_RUN_ID","GITHUB_RUN_ATTEMPT","RUNNER_OS","ImageOS","ImageVersion")}})
@@ -51,6 +51,7 @@ def main():
         inv=json.loads((dest/"inventory.json").read_text())
         if not inv["qwen06_validated"] or inv["tensor_count"]!=311:raise ValueError("wrong inventory")
         summary.update(status="completed",file_size=inv["file_size"],tensor_count=inv["tensor_count"],
+                       parameter_count_derived=inv["parameter_count_derived"],
                        type_counts={str(t):sum(x["type"]==t for x in inv["tensors"]) for t in (0,1,8)},
                        inventory_sha256=sha(dest/"inventory.json"))
         code=0

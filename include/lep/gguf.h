@@ -16,12 +16,12 @@ typedef struct {
     char name[LEP_GGUF_NAME_CAP];
     uint32_t type, rank;
     uint64_t dims[LEP_GGUF_MAX_DIMS];
-    uint64_t offset, bytes;
+    uint64_t offset, bytes, elements;
 } lep_gguf_tensor;
 typedef struct {
     uint32_t version, alignment, file_type, fields_present;
     int has_file_type;
-    uint64_t file_size, data_offset, metadata_count, tensor_count;
+    uint64_t file_size, data_offset, metadata_count, tensor_count, parameter_count_derived;
     char architecture[64];
     uint64_t fields[LEP_QWEN_FIELDS];
     lep_gguf_tensor *tensors; /* sorted by relative data offset */
@@ -32,5 +32,6 @@ typedef struct {
 int lep_gguf_read(FILE *f, lep_gguf_inventory *out, char *error, size_t error_cap);
 void lep_gguf_free(lep_gguf_inventory *inv);
 const lep_gguf_tensor *lep_gguf_find(const lep_gguf_inventory *inv, const char *name);
+const char *lep_qwen_field_name(unsigned i);
 int lep_qwen06_validate(const lep_gguf_inventory *inv, char *error, size_t error_cap);
 #endif

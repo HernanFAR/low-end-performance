@@ -18,10 +18,18 @@ int lep_qwen06_validate(const lep_gguf_inventory *inv,char *error,size_t cap) {
     if(!inv||strcmp(inv->architecture,"qwen3")||!inv->has_file_type||
        (inv->file_type!=1&&inv->file_type!=7)||inv->tensor_count!=311)
         return invalid(error,cap,"not expected artifact","qwen3-0.6b Q8_0/F16, 311 tensors");
-    if(inv->fields_present!=((UINT32_C(1)<<LEP_QWEN_FIELDS)-1u))
-        return invalid(error,cap,"missing required model metadata","qwen3");
-    for(unsigned i=0;i<LEP_QWEN_FIELDS;++i)
-        if(inv->fields[i]!=values[i])return invalid(error,cap,"unexpected model metadata","qwen3 dimensions/context/scales");
+    /* Ollama synthesizes general.parameter_count from the tensor table.
+       Validate derived count independently and validate serialized count if present. */
+    if(inv->parameter_count_derived!=values[LEP_QWEN_PARAM_COUNT])
+        return invalid(error,cap,"unexpected derived parameter count","qwen3");
+    for(unsigned i=0;i<LEP_QWEN_FIELDS;++i) {
+        uint32_t bit=UINT32_C(1)<<i;
+        if(!(inv->fields_present&bit)) {
+            if(i==LEP_QWEN_PARAM_COUNT)continue;
+            return invalid(error,cap,"missing required model metadata",lep_qwen_field_name(i));
+        }
+        if(inv->fields[i]!=values[i])return invalid(error,cap,"unexpected model metadata",lep_qwen_field_name(i));
+    }
     const uint32_t matrix=inv->file_type==7?LEP_GGUF_Q8_0:LEP_GGUF_F16;
     if(!expect(inv,"token_embd.weight",matrix,1024,151936,error,cap)||
        !expect(inv,"output.weight",matrix,1024,151936,error,cap)||

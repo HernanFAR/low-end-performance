@@ -41,7 +41,7 @@ static void set_tensor(lep_gguf_tensor *t,const char *name,uint32_t type,uint64_
 }
 static int qwen_fixture(void) {
     lep_gguf_inventory inv={0};
-    inv.tensor_count=311;inv.has_file_type=1;inv.file_type=7;
+    inv.tensor_count=311;inv.has_file_type=1;inv.file_type=7;inv.parameter_count_derived=751632384;
     (void)snprintf(inv.architecture,sizeof inv.architecture,"qwen3");
     inv.fields_present=(UINT32_C(1)<<LEP_QWEN_FIELDS)-1u;
     const uint64_t f[]={1024,28,16,8,128,128,3072,40960,751632384,0x49742400,0x358637bd};
@@ -63,6 +63,13 @@ static int qwen_fixture(void) {
     }
     char e[256];
     REQUIRE(k==311&&lep_qwen06_validate(&inv,e,sizeof e));
+    inv.fields_present&=~(UINT32_C(1)<<LEP_QWEN_PARAM_COUNT);
+    REQUIRE(lep_qwen06_validate(&inv,e,sizeof e));
+    inv.fields_present|=UINT32_C(1)<<LEP_QWEN_PARAM_COUNT;
+    inv.fields[LEP_QWEN_PARAM_COUNT]=1;REQUIRE(!lep_qwen06_validate(&inv,e,sizeof e));
+    inv.fields[LEP_QWEN_PARAM_COUNT]=751632384;
+    inv.parameter_count_derived=1;REQUIRE(!lep_qwen06_validate(&inv,e,sizeof e));
+    inv.parameter_count_derived=751632384;
     inv.tensors[310].dims[0]=3071;
     REQUIRE(!lep_qwen06_validate(&inv,e,sizeof e));
     inv.tensors[310].dims[0]=3072;
@@ -76,7 +83,7 @@ static int qwen_fixture(void) {
 int main(void) {
     char err[256];lep_gguf_inventory inv;FILE *f=fixture(GOOD);
     REQUIRE(lep_gguf_read(f,&inv,err,sizeof err));fclose(f);
-    REQUIRE(inv.tensor_count==2&&inv.metadata_count==3&&inv.data_offset%32==0);
+    REQUIRE(inv.tensor_count==2&&inv.metadata_count==3&&inv.data_offset%32==0&&inv.parameter_count_derived==36);
     REQUIRE(lep_gguf_find(&inv,"a")->bytes==34&&lep_gguf_find(&inv,"b")->bytes==8);
     REQUIRE(!lep_qwen06_validate(&inv,err,sizeof err));lep_gguf_free(&inv);
     for(int mode=TRUNCATED;mode<=ROW;++mode) {
