@@ -1,0 +1,50 @@
+{
+  "schema": "lep.transformer-bench.v1",
+  "run_id": "ci-46916813035-1-scalar",
+  "commit": "cf26654dfff4c3d40dee63dea2153c090f480fda",
+  "benchmark": "docs/research/scalar-transformer-r001.md",
+  "binary_sha256": "06a3fd719af60d90f0ee997ce12cfa4c636fbfd90ad040e818806c810cec9ee0",
+  "source_sha256": {
+    "src/transformer.c": "4352c82e95d6c49d65c9cb87a9b294f4d40c380e09863d6cd9cc007fc810d3f1",
+    "src/q8_quant.c": "8b0fbb6abffd20c5f09f7cdc9230b12d966fc104063a6ab5516dd3b57e8da0c8",
+    "src/q8_scalar.c": "450b70b75c8479e133f4f5dea348acc08a43fefa8992ff891a8b5992a8e15255",
+    "src/fixture.c": "40c00ffa47e7dfaa0a58ca0186274365e21bdc565ef3ed4c6f174df70c86d06a",
+    "include/lep/transformer.h": "09709eda2e5d274b2f242b4a610be0f2afa69f53ddbe51cdfd2b79f9ea8c4f33",
+    "include/lep/q8_quant.h": "381b149d7af8aa8842cef1aeec2e46884f696800bf24df4e09aa8785a30bcc20",
+    "include/lep/q8.h": "2c59762a39b23502cd7cee2e264bdc0a1d4c9d04f7ce8894355faa9ef558be8c",
+    "include/lep/fixture.h": "8699dc4c48886baeb5c8acfe7166092328c74b426609f5d86247f1afab82f692",
+    "tests/test_transformer.c": "b4390e0ccc5b7a080dc2fd2c112c6174fa165781fdc8f790ec0fe0bcae28035b",
+    "CMakeLists.txt": "b450831bea5d0e849b8cfc78154a5fce896ce38e84352250dc8e9767c234519c",
+    "benchmarks/transformer/r001/bench.c": "de117d130547e9e75c54cbde646780c36ebcc6bc0ddc7d3cb0af1e1b16397a03",
+    "docs/research/scalar-transformer-r001.md": "c59458429a34fa3c4f40382d8ae80bddce47b0407c8d2a2e3a1d6bed43ffc291",
+    "tools/run_transformer_bench.py": "98c1971bc104cb2c3eeec5dd5f5c3e6bbb561bc4072325cae21ed3cf5481da9e"
+  },
+  "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+  "cpu": {
+    "cpu family": "25",
+    "model": "1",
+    "model name": "AMD EPYC 7763 64-Core Processor",
+    "stepping": "1",
+    "flags": "fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ht syscall nx mmxext fxsr_opt pdpe1gb rdtscp lm constant_tsc rep_good nopl tsc_reliable nonstop_tsc cpuid extd_apicid aperfmperf tsc_known_freq pni pclmulqdq ssse3 fma cx16 pcid sse4_1 sse4_2 movbe popcnt aes xsave avx f16c rdrand hypervisor lahf_lm cmp_legacy svm cr8_legacy abm sse4a misalignsse 3dnowprefetch osvw topoext vmmcall fsgsbase bmi1 avx2 smep bmi2 erms invpcid rdseed adx smap clflushopt clwb sha_ni xsaveopt xsavec xgetbv1 xsaves user_shstk clzero xsaveerptr rdpru arat npt nrip_save tsc_scale vmcb_clean flushbyasid decodeassists pausefilter pfthreshold v_vmsave_vmload umip vaes vpclmulqdq rdpid fsrm"
+  },
+  "logical_cpus": 4,
+  "build_config": "compiler=/usr/bin/gcc\ncompiler_id=GNU\ncompiler_version=13.3.0\nconfig=Release\nflags=\nrelease_flags=-O3 -DNDEBUG\ndebug_flags=-g\nsanitizer=OFF\ncompile_options=-Wall -Wextra -Wpedantic -Werror -ffp-contract=off\n",
+  "threads": 1,
+  "affinity": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "seed": "0x76dd381b",
+  "warmup_calls": 2,
+  "samples": 5,
+  "physical_reference": false,
+  "ci": {
+    "GITHUB_RUN_ID": "46916813035",
+    "GITHUB_RUN_ATTEMPT": "1",
+    "RUNNER_OS": "Linux",
+    "ImageOS": "ubuntu24",
+    "ImageVersion": "20261122.23.1"
+  }
+}

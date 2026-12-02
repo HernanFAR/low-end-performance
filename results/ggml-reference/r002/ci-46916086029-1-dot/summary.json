@@ -1,0 +1,72 @@
+{
+  "schema": "lep.upstream-summary.v1",
+  "run_id": "ci-46916086029-1-dot",
+  "kind": "dot",
+  "status": "completed",
+  "exit_code": 0,
+  "quantization": {
+    "kind": "quantization",
+    "blocks": 1024,
+    "scalar_ref_block_mismatches": 0,
+    "cpu_vs_ref_code_differences": 3,
+    "cpu_vs_ref_scale_differences": 0
+  },
+  "edge_summary": {
+    "kind": "edge_summary",
+    "cases": 11,
+    "upstream_mismatches": 3
+  },
+  "differential": [
+    {
+      "kind": "differential",
+      "dimension": 1024,
+      "dots": 512,
+      "max_abs_error": 0.020728166069602594,
+      "max_tolerance_fraction": 0.00331098556130952
+    },
+    {
+      "kind": "differential",
+      "dimension": 2048,
+      "dots": 512,
+      "max_abs_error": 0.06019614949764218,
+      "max_tolerance_fraction": 0.003511506575601723
+    },
+    {
+      "kind": "differential",
+      "dimension": 3072,
+      "dots": 512,
+      "max_abs_error": 0.05904160830687033,
+      "max_tolerance_fraction": 0.003883592503496145
+    }
+  ],
+  "groups": [
+    {
+      "dimension": 1024,
+      "median_ns_per_dot": {
+        "v0001": 808.7280273516573,
+        "v0002": 270.6782226552518,
+        "ggml-b12734": 57.695312499772555
+      },
+      "ggml_over_v0002_speed_ratio": 0.23011685774404184
+    },
+    {
+      "dimension": 2048,
+      "median_ns_per_dot": {
+        "v0001": 1266.2346191433248,
+        "v0002": 314.7971191497234,
+        "ggml-b12734": 77.74096678903052
+      },
+      "ggml_over_v0002_speed_ratio": 0.2462057806497078
+    },
+    {
+      "dimension": 3072,
+      "median_ns_per_dot": {
+        "v0001": 1908.2353515664786,
+        "v0002": 498.66186523084275,
+        "ggml-b12734": 138.03955077607012
+      },
+      "ggml_over_v0002_speed_ratio": 0.2764501885338898
+    }
+  ],
+  "samples_sha256": "106b636f7842e5c5680c75a02a9790f996727e180492d43a8a7f48d47ae0426e"
+}

@@ -1,0 +1,58 @@
+{
+  "schema": "lep.transformer-summary.v1",
+  "run_id": "ci-46916813035-1-scalar",
+  "status": "completed",
+  "exit_code": 0,
+  "groups": [
+    {
+      "operator": "matvec-q8-512x1024",
+      "median_ns": 370930.6249999877,
+      "min_ns": 369228.0625000044,
+      "max_ns": 464059.87499997806,
+      "checksum": 3930.838448524475
+    },
+    {
+      "operator": "rmsnorm-1024",
+      "median_ns": 3541.158691406504,
+      "min_ns": 2013.1894531236899,
+      "max_ns": 3614.3959960942966,
+      "checksum": -21.41841008103802
+    },
+    {
+      "operator": "rope-neox-128",
+      "median_ns": 3377.4052734351912,
+      "min_ns": 3358.200195313632,
+      "max_ns": 3389.4697265626774,
+      "checksum": -21.834401696920395
+    },
+    {
+      "operator": "softmax-512",
+      "median_ns": 8430.151367188124,
+      "min_ns": 6289.828125000466,
+      "max_ns": 11526.240234375346,
+      "checksum": 4.00000000349246
+    },
+    {
+      "operator": "swiglu-3072",
+      "median_ns": 28228.30078124533,
+      "min_ns": 28043.97265624564,
+      "max_ns": 38747.86914061928,
+      "checksum": -5.797386318386998
+    },
+    {
+      "operator": "gqa-128",
+      "median_ns": 2841479.7500007083,
+      "min_ns": 2737603.499999963,
+      "max_ns": 2949328.750000646,
+      "checksum": -0.1512267179787159
+    },
+    {
+      "operator": "gqa-512",
+      "median_ns": 16155360.499999106,
+      "min_ns": 11219842.000000924,
+      "max_ns": 17960718.500001248,
+      "checksum": 0.08965606614947319
+    }
+  ],
+  "samples_sha256": "255c7a860bdee15e5a0078f624fd053277217e27cc6537b4fa3e0eaddce369e9"
+}

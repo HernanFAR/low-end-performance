@@ -1,0 +1,148 @@
+{
+  "schema": "lep.upstream-summary.v1",
+  "run_id": "ci-46916086029-1-model",
+  "kind": "model",
+  "status": "completed",
+  "fetch_exit": 0,
+  "verified_model_sha256": "31db9797248620627b127c47c75caa76ec2ce9b7de9dc0f2faca02ba59615818",
+  "arguments": [
+    "-m",
+    "<locked-model>",
+    "-p",
+    "128,512",
+    "-n",
+    "64",
+    "-t",
+    "1,2,4",
+    "-ngl",
+    "0",
+    "-r",
+    "3",
+    "-b",
+    "512",
+    "-ub",
+    "128",
+    "-ctk",
+    "f16",
+    "-ctv",
+    "f16",
+    "-fa",
+    "off",
+    "--repack",
+    "1",
+    "-o",
+    "json"
+  ],
+  "exit_code": 0,
+  "groups": [
+    {
+      "n_threads": 1,
+      "n_prompt": 128,
+      "n_gen": 0,
+      "avg_ts": 53.132959,
+      "stddev_ts": 0.042436,
+      "samples_ts": [
+        53.0942,
+        53.1783,
+        53.1265
+      ]
+    },
+    {
+      "n_threads": 1,
+      "n_prompt": 512,
+      "n_gen": 0,
+      "avg_ts": 51.079073,
+      "stddev_ts": 0.057501,
+      "samples_ts": [
+        51.0154,
+        51.0947,
+        51.1272
+      ]
+    },
+    {
+      "n_threads": 1,
+      "n_prompt": 0,
+      "n_gen": 64,
+      "avg_ts": 15.070933,
+      "stddev_ts": 0.261308,
+      "samples_ts": [
+        15.2139,
+        15.2295,
+        14.7693
+      ]
+    },
+    {
+      "n_threads": 2,
+      "n_prompt": 128,
+      "n_gen": 0,
+      "avg_ts": 101.841693,
+      "stddev_ts": 0.350661,
+      "samples_ts": [
+        101.703,
+        101.581,
+        102.24
+      ]
+    },
+    {
+      "n_threads": 2,
+      "n_prompt": 512,
+      "n_gen": 0,
+      "avg_ts": 97.69671,
+      "stddev_ts": 0.171116,
+      "samples_ts": [
+        97.5226,
+        97.8647,
+        97.7029
+      ]
+    },
+    {
+      "n_threads": 2,
+      "n_prompt": 0,
+      "n_gen": 64,
+      "avg_ts": 23.170141,
+      "stddev_ts": 0.244838,
+      "samples_ts": [
+        22.8973,
+        23.2423,
+        23.3708
+      ]
+    },
+    {
+      "n_threads": 4,
+      "n_prompt": 128,
+      "n_gen": 0,
+      "avg_ts": 115.670392,
+      "stddev_ts": 0.418237,
+      "samples_ts": [
+        115.671,
+        115.252,
+        116.089
+      ]
+    },
+    {
+      "n_threads": 4,
+      "n_prompt": 512,
+      "n_gen": 0,
+      "avg_ts": 110.367421,
+      "stddev_ts": 1.329273,
+      "samples_ts": [
+        108.851,
+        110.921,
+        111.331
+      ]
+    },
+    {
+      "n_threads": 4,
+      "n_prompt": 0,
+      "n_gen": 64,
+      "avg_ts": 34.485162,
+      "stddev_ts": 0.228434,
+      "samples_ts": [
+        34.6915,
+        34.2397,
+        34.5243
+      ]
+    }
+  ],
+  "samples_sha256": "f0f2279910d05321c0f3fa64aa4cca4b62e5fe878f30911715b5d929bf34ce8c"
+}

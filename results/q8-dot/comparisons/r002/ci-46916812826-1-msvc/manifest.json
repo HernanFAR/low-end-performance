@@ -1,0 +1,67 @@
+{
+  "schema": "lep.paired-run.v1",
+  "run_id": "ci-46916812826-1-msvc",
+  "experiment": "q8-dot",
+  "benchmark_revision": "r002",
+  "variants": [
+    "v0001",
+    "v0002"
+  ],
+  "parents": {
+    "v0002": [
+      "v0001"
+    ]
+  },
+  "oracle_revision": "r001",
+  "commit": "cf26654dfff4c3d40dee63dea2153c090f480fda",
+  "dirty": false,
+  "binary_sha256": "a735ab2d73bfbdb655b395953758d4c650c98e454314235c2fcdf0b74eeb8461",
+  "source_sha256": {
+    "src/q8_scalar.c": "8469c64abb38f438d30cccdb6436eea13ce3e2f650bf84fae162a5bb14831e99",
+    "src/q8_avx2.c": "2473b7c16bc2eff17e5799618b09bc1f1242fb57140cb9c3b2b8f22242e8ee00",
+    "src/cpu_features.c": "e534c8223b43fdd38a585ff7d419fc36a018ca05975407bd82cec04fff1274a9",
+    "src/fixture.c": "522e59f9accc5873eb00912a02906f4a7e3f997e0d948b38d1c1a12dd0fba56b",
+    "include/lep/q8.h": "cf44b8cd82be981233474096b6dffc51bb2f31f368afee2960b6450b2160a435",
+    "include/lep/q8_avx2.h": "b471cda31eaa3aaa5b6ffbd8d9b205c9fa45d7f6ae7168ca4e78748ee7296af8",
+    "include/lep/fixture.h": "f2a6ee0237a366f9a485dc09e8115622158b6352b0d5607d428f6e4d5da403fc",
+    "tests/test_avx2.c": "a2ee0adc6c8baa4afe535f090c73783851bc502d2fafec3245f16379a723c2f2",
+    "tests/test_q8.c": "a3e74a3638c0f4569a1c027ffae6dff98f617a472a85c683933142dee992b2d8",
+    "benchmarks/q8-dot/r002/README.md": "e5c10314a5fa5ccca96d3f7e4c4f9da961975c5552eefb3c706a45afe53ba81f",
+    "benchmarks/q8-dot/r002/compare.c": "8eae5358c02d62c9992668c81beceb3b5f9be3c966cfd8a2cb070b2191b7a2a3",
+    "CMakeLists.txt": "2b10445ebfa0edd37945e79fd9e10279837e90dad7368e1b3b5f30bfb3380c78",
+    "tools/run_compare.py": "07546cb6b43cd614df089484a60b05ba3ed9131e3ce989d378d8a91400f80926",
+    "tools/run_benchmark.py": "7f5f3a0e6cbf71d324967e7c3ffd4481ac9d95a2c386f31a76b6e4795cf2aff5",
+    "experiments/q8-dot/variants/v0001/manifest.json": "0ddb6c113e3c16e1acd2bae37693b6738c4987b18e0c2248e98f6c628e457946",
+    "experiments/q8-dot/variants/v0002/manifest.json": "cde23319ecd59dbd6ec990ecdd8ba9b1bfb125ce297cb686148a774b42aca5eb"
+  },
+  "build_config": "compiler=C:/Program Files/Microsoft Visual Studio/2022/Enterprise/VC/Tools/MSVC/14.44.35207/bin/Hostx64/x64/cl.exe\ncompiler_id=MSVC\ncompiler_version=19.44.35230.0\nconfig=Release\nflags=/DWIN32 /D_WINDOWS\nrelease_flags=/O2 /Ob2 /DNDEBUG\ndebug_flags=/Zi /Ob0 /Od /RTC1\nsanitizer=OFF\ncompile_options=/W4 /WX /fp:strict\n",
+  "avx2_config": "compile_options=/W4 /WX /fp:strict /arch:AVX2\n",
+  "platform": "Windows-2022Server-10.0.20348-SP0",
+  "machine": "AMD64",
+  "cpu": {
+    "Name": "AMD EPYC 9V74 80-Core Processor                ",
+    "NumberOfCores": 2,
+    "NumberOfLogicalProcessors": 4
+  },
+  "logical_cpus": 4,
+  "threads": 1,
+  "affinity": null,
+  "warmup_per_variant": 2,
+  "pairs_per_dimension": 9,
+  "order": "AB/BA alternating",
+  "physical_reference": false,
+  "model": "synthetic q8_0, no real weights",
+  "ci": {
+    "GITHUB_RUN_ID": "46916812826",
+    "GITHUB_RUN_ATTEMPT": "1",
+    "GITHUB_JOB": "native",
+    "RUNNER_OS": "Windows",
+    "ImageOS": "win22",
+    "ImageVersion": "20261123.376.1"
+  },
+  "limitations": [
+    "hot synthetic rows",
+    "uncontrolled runner power and background load",
+    "no DRAM measurement"
+  ]
+}
