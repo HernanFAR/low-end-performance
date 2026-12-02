@@ -1,0 +1,101 @@
+name: Native laboratory CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            name: gcc
+            compiler: gcc
+          - os: ubuntu-24.04
+            name: clang
+            compiler: clang
+          - os: windows-2022
+            name: msvc
+            compiler: ""
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Configure
+        shell: bash
+        run: |
+          if [ -n "${{ matrix.compiler }}" ]; then
+            cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER="${{ matrix.compiler }}"
+          else
+            cmake -S . -B build -A x64
+          fi
+      - run: cmake --build build --config Release --parallel 2
+      - run: ctest --test-dir build -C Release --output-on-failure
+      - name: Evidence collision regression
+        run: python tests/test_evidence.py build
+      - name: Baseline benchmark
+        run: python tools/run_benchmark.py --build build --variant v0001 --run-id ci-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.name }}
+      - name: Paired AVX2 comparison
+        run: python tools/run_compare.py --build build --run-id ci-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.name }}
+      - name: Read-only evidence export
+        if: always()
+        run: python tools/export_ci_evidence.py --root results-local
+      - name: Evidence summary
+        if: always()
+        shell: bash
+        run: |
+          if [ -d results-local ]; then
+            find results-local -name summary.json -exec cat {} \;
+          fi
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: baseline-${{ matrix.name }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: results-local/
+          if-no-files-found: warn
+          retention-days: 90
+  sanitize:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug -DLEP_SANITIZE=ON -DCMAKE_C_COMPILER=clang
+      - run: cmake --build build --parallel 2
+      - run: ctest --test-dir build --output-on-failure
+
+  recover_initial_baseline:
+    # One-time retrieval of the public synthetic r001 evidence; no write token.
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'research/benchmark-foundations'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Recover initial immutable archives
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -f results/q8-dot/v0001/ci-46912110913-1-gcc/manifest.json ] &&
+             [ -f results/q8-dot/v0001/ci-46912110913-1-clang/manifest.json ] &&
+             [ -f results/q8-dot/v0001/ci-46912110913-1-msvc/manifest.json ]; then
+            echo "Initial baseline already archived"
+            exit 0
+          fi
+          recover() {
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$1/zip" > "$RUNNER_TEMP/$1.zip"
+            python tools/export_ci_evidence.py --zip "$RUNNER_TEMP/$1.zip" --expected-sha256 "$2"
+          }
+          recover 15624195195 98134ed7e9a21bdfec796c863251305e1ebbd9850028ddac9e633bfa9d574369
+          recover 15624520112 da47e7b51e44b2af503857036e2ee4bb45051eca3e3c9cad391d193a793ef50f
+          recover 15624060301 9ad2b82d7e58c4d6bf915c9ea5c17d2450075a81834b3037c9891ba3c0d56c24
