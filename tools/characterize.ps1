@@ -11,8 +11,18 @@ function Invoke-Probe($name,$exe,$arguments) {
  if (!(Test-Path $exe)) {$manifest.steps[$name]="missing executable";return}
  $manifest.binaries[$name]=(Get-FileHash $exe -Algorithm SHA256).Hash
  Write-Host "Running $name..."
- & $exe @arguments 1> "$out/$name.txt" 2> "$out/$name.stderr.txt"
- $manifest.steps[$name]=$LASTEXITCODE
+ # Native stderr is diagnostic output, not a PowerShell terminating error.
+ # Start-Process redirects native streams directly to files.
+ try {
+  $quoted = @($arguments | ForEach-Object { '"' + ([string]$_).Replace('"','\"') + '"' })
+  $opts = @{FilePath=$exe;Wait=$true;PassThru=$true;NoNewWindow=$true;RedirectStandardOutput="$out/$name.txt";RedirectStandardError="$out/$name.stderr.txt"}
+  if($quoted.Count -gt 0){$opts.ArgumentList=$quoted}
+  $process = Start-Process @opts
+  $manifest.steps[$name]=$process.ExitCode
+ } catch {
+  $manifest.steps[$name]="launch failed: $($_.Exception.Message)"
+  Write-Warning "$name could not be executed: $($_.Exception.Message)"
+ }
 }
 try {
  Invoke-Probe "cpu" "$bin/lep_physical_cpu.exe" @()
