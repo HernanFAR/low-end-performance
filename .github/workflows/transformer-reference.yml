@@ -1,0 +1,35 @@
+name: Scalar transformer reference timing
+on:
+  pull_request:
+    paths:
+      - 'src/transformer.c'
+      - 'include/lep/transformer.h'
+      - 'benchmarks/transformer/**'
+      - 'tools/run_transformer_bench.py'
+      - '.github/workflows/transformer-reference.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  scalar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=gcc
+      - run: cmake --build build --target transformer_reference_bench test_transformer --parallel 2
+      - run: ctest --test-dir build -R transformer_reference_contract --output-on-failure
+      - run: python tools/run_transformer_bench.py --run-id ci-${{ github.run_id }}-${{ github.run_attempt }}-scalar
+      - name: Read-only evidence export
+        if: always()
+        run: python tools/export_ci_evidence.py --root results-local
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: transformer-reference-${{ github.run_id }}-${{ github.run_attempt }}
+          path: results-local/
+          if-no-files-found: warn
+          retention-days: 90

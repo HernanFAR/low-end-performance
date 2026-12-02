@@ -66,3 +66,12 @@ target_link_libraries(lep_quant PUBLIC lep_scalar)
 add_executable(test_q8_quant tests/test_q8_quant.c)
 target_link_libraries(test_q8_quant PRIVATE lep_quant)
 add_test(NAME q8_quantizer_contract COMMAND test_q8_quant)
+
+add_library(lep_transformer STATIC src/transformer.c)
+target_link_libraries(lep_transformer PUBLIC lep_quant lep_gguf)
+add_executable(test_transformer tests/test_transformer.c)
+target_link_libraries(test_transformer PRIVATE lep_transformer)
+add_test(NAME transformer_reference_contract COMMAND test_transformer)
+
+add_executable(transformer_reference_bench benchmarks/transformer/r001/bench.c)
+target_link_libraries(transformer_reference_bench PRIVATE lep_transformer)
