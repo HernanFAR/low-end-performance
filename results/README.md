@@ -1,0 +1,3 @@
+# Immutable evidence archive
+
+Branch evidence/append-only stores exact files exported by read-only CI and archived through GitHub connector. No workflow has repository write permission. Each path is unique. Do not replace, delete or reuse existing evidence paths; corrections link to prior run IDs. Main/PR code and the archive branch evolve independently, tied by manifest commit and source hashes. The first archive contains original r001 evidence from run 46912110913 and r001/r002 from 46913241366. Original artifact digests were verified before transport; transport records carry Git blob SHA1 and SHA256. Preserve raw samples and negative evidence. Do not compare runners as hardware-controlled experiments.

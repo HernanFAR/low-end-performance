@@ -1,0 +1,36 @@
+{
+  "schema": "lep.summary.v1",
+  "run_id": "ci-46912110913-1-gcc",
+  "status": "completed",
+  "groups": [
+    {
+      "dimension": 1024,
+      "samples": 9,
+      "median_ns_per_dot": 702.9667968751902,
+      "min_ns_per_dot": 696.6022949219524,
+      "max_ns_per_dot": 720.9985351565307,
+      "fixture_fnv64": "5009e3fce41bde3e",
+      "checksum": 1454989.9164342876
+    },
+    {
+      "dimension": 2048,
+      "samples": 9,
+      "median_ns_per_dot": 1398.554199219179,
+      "min_ns_per_dot": 1395.0786132803373,
+      "max_ns_per_dot": 1446.4167480462281,
+      "fixture_fnv64": "4e7b0711cf3969e3",
+      "checksum": -6142648.177291506
+    },
+    {
+      "dimension": 3072,
+      "samples": 9,
+      "median_ns_per_dot": 2100.9020996082263,
+      "min_ns_per_dot": 2089.4133300770195,
+      "max_ns_per_dot": 2130.789306640374,
+      "fixture_fnv64": "f968651ece8b8e69",
+      "checksum": -3135086.7547818567
+    }
+  ],
+  "exit_code": 0,
+  "samples_sha256": "bfd3fe7a3fba9d0d20aab05937115e6164dd3baba0e05b0599798693cd7c2595"
+}
