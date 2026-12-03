@@ -29,6 +29,8 @@ struct lep_qwen_context{
     size_t capacity,pos;
     uint16_t *k,*v;
     float h[LEP_QW_H];
+    lep_qwen_stage_trace stage_trace;
+    void *stage_trace_user;
     lep_qwen_workspace work;
 };
 static int shape(const lep_matrix *m,size_t rows,size_t cols){
@@ -37,22 +39,33 @@ static int shape(const lep_matrix *m,size_t rows,size_t cols){
 static int project(const lep_matrix *m,const float *x,float *y,lep_qwen_workspace *w){
     return lep_matvec(m,x,y,w->scratch,sizeof w->scratch);
 }
-int lep_qwen_layer_step(const lep_qwen_layer *l,float h[LEP_QW_H],
-                        uint16_t *ck,uint16_t *cv,size_t cap,size_t pos,lep_qwen_workspace *w){
+static int send_stage(lep_qwen_stage_trace trace,void *user,unsigned layer,
+                      const char *stage,const float *x,size_t count){
+    return !trace||trace(user,layer,stage,x,count);
+}
+static int qwen_layer_step_stage(const lep_qwen_layer *l,float h[LEP_QW_H],
+                        uint16_t *ck,uint16_t *cv,size_t cap,size_t pos,lep_qwen_workspace *w,
+                        lep_qwen_stage_trace trace,void *user,unsigned layer){
     if(!l||!h||!ck||!cv||!w||!w->scores||!cap||cap>LEP_QW_MAX_CTX||pos>=cap||w->scores_count<pos+1||
        !shape(&l->q,LEP_QW_Q,LEP_QW_H)||!shape(&l->k,LEP_QW_H,LEP_QW_H)||
        !shape(&l->v,LEP_QW_H,LEP_QW_H)||!shape(&l->o,LEP_QW_H,LEP_QW_Q)||
        !shape(&l->gate,LEP_QW_FF,LEP_QW_H)||!shape(&l->up,LEP_QW_FF,LEP_QW_H)||
        !shape(&l->down,LEP_QW_H,LEP_QW_FF))return 0;
-    if(!lep_rmsnorm(h,l->attn_norm,LEP_QW_H,1e-6f,w->norm)||
-       !project(&l->q,w->norm,w->q,w)||!project(&l->k,w->norm,w->k,w)||
+    if(!lep_rmsnorm(h,l->attn_norm,LEP_QW_H,1e-6f,w->norm))return 0;
+    if(!send_stage(trace,user,layer,"attn_norm",w->norm,LEP_QW_H))return 0;
+    if(!project(&l->q,w->norm,w->q,w)||!project(&l->k,w->norm,w->k,w)||
        !project(&l->v,w->norm,w->v,w))return 0;
+    if(!send_stage(trace,user,layer,"Vcur",w->v,LEP_QW_H))return 0;
     for(unsigned j=0;j<LEP_QW_QH;++j)
         if(!lep_rmsnorm(w->q+j*LEP_QW_D,l->q_norm,LEP_QW_D,1e-6f,w->q+j*LEP_QW_D))return 0;
+    if(!send_stage(trace,user,layer,"Qcur_normed",w->q,LEP_QW_Q))return 0;
     for(unsigned j=0;j<LEP_QW_KVH;++j)
         if(!lep_rmsnorm(w->k+j*LEP_QW_D,l->k_norm,LEP_QW_D,1e-6f,w->k+j*LEP_QW_D))return 0;
+    if(!send_stage(trace,user,layer,"Kcur_normed",w->k,LEP_QW_H))return 0;
     if(!lep_rope_neox(w->q,LEP_QW_QH,LEP_QW_D,(uint32_t)pos,1000000.0f)||
        !lep_rope_neox(w->k,LEP_QW_KVH,LEP_QW_D,(uint32_t)pos,1000000.0f))return 0;
+    if(!send_stage(trace,user,layer,"Qcur",w->q,LEP_QW_Q)||
+       !send_stage(trace,user,layer,"Kcur",w->k,LEP_QW_H))return 0;
     for(unsigned j=0;j<LEP_QW_H;++j){
         uint16_t k=lep_f32_to_half(w->k[j]),v=lep_f32_to_half(w->v[j]);
         if((k&0x7c00u)==0x7c00u||(v&0x7c00u)==0x7c00u)return 0;
@@ -61,11 +74,19 @@ int lep_qwen_layer_step(const lep_qwen_layer *l,float h[LEP_QW_H],
     if(!lep_gqa(w->q,ck,cv,pos+1,LEP_QW_QH,LEP_QW_KVH,LEP_QW_D,1,w->att,w->scores,w->scores_count)||
        !project(&l->o,w->att,w->proj,w))return 0;
     for(unsigned i=0;i<LEP_QW_H;++i)h[i]+=w->proj[i];
-    if(!lep_rmsnorm(h,l->ffn_norm,LEP_QW_H,1e-6f,w->norm)||
-       !project(&l->gate,w->norm,w->gate,w)||!project(&l->up,w->norm,w->up,w)||
+    if(!send_stage(trace,user,layer,"ffn_inp",h,LEP_QW_H))return 0;
+    if(!lep_rmsnorm(h,l->ffn_norm,LEP_QW_H,1e-6f,w->norm))return 0;
+    if(!send_stage(trace,user,layer,"ffn_norm",w->norm,LEP_QW_H))return 0;
+    if(!project(&l->gate,w->norm,w->gate,w)||!project(&l->up,w->norm,w->up,w)||
        !lep_swiglu(w->gate,w->up,LEP_QW_FF,w->gate)||!project(&l->down,w->gate,w->proj,w))return 0;
+    if(!send_stage(trace,user,layer,"ffn_out",w->proj,LEP_QW_H))return 0;
     for(unsigned i=0;i<LEP_QW_H;++i){h[i]+=w->proj[i];if(!isfinite(h[i]))return 0;}
+    if(!send_stage(trace,user,layer,"l_out",h,LEP_QW_H))return 0;
     return 1;
+}
+int lep_qwen_layer_step(const lep_qwen_layer *l,float h[LEP_QW_H],
+                        uint16_t *ck,uint16_t *cv,size_t cap,size_t pos,lep_qwen_workspace *w){
+    return qwen_layer_step_stage(l,h,ck,cv,cap,pos,w,NULL,NULL,0);
 }
 static FILE *open_file(const char *path){
 #ifdef _MSC_VER
@@ -150,6 +171,9 @@ lep_qwen_context *lep_qwen_context_new(const lep_qwen_model *m,size_t cap){
 }
 void lep_qwen_context_free(lep_qwen_context *c){if(c){free(c->k);free(c->v);free(c->work.scores);free(c);}}
 void lep_qwen_context_reset(lep_qwen_context *c){if(c)c->pos=0;}
+void lep_qwen_context_set_stage_trace(lep_qwen_context *c,lep_qwen_stage_trace trace,void *user){
+    if(c){c->stage_trace=trace;c->stage_trace_user=user;}
+}
 size_t lep_qwen_position(const lep_qwen_context *c){return c?c->pos:0;}
 int lep_qwen_step(lep_qwen_context *c,uint32_t token,float *logits,size_t count,lep_qwen_trace trace,void *user){
     if(!c||token>=LEP_QW_VOCAB||c->pos>=c->capacity||(logits&&count<LEP_QW_VOCAB)||(!logits&&count))return 0;
@@ -157,7 +181,8 @@ int lep_qwen_step(lep_qwen_context *c,uint32_t token,float *logits,size_t count,
     if(!lep_matrix_row(&m->embedding,token,c->h))return 0;
     for(unsigned i=0;i<LEP_QW_LAYERS;++i){
         size_t off=(size_t)i*c->capacity*LEP_QW_H;
-        if(!lep_qwen_layer_step(&m->layers[i],c->h,c->k+off,c->v+off,c->capacity,c->pos,&c->work))return 0;
+        if(!qwen_layer_step_stage(&m->layers[i],c->h,c->k+off,c->v+off,c->capacity,c->pos,&c->work,
+                                 c->stage_trace,c->stage_trace_user,i))return 0;
         if(trace&&!trace(user,i,c->h,LEP_QW_H))return 0;
     }
     if(!lep_rmsnorm(c->h,m->output_norm,LEP_QW_H,1e-6f,c->h))return 0;
