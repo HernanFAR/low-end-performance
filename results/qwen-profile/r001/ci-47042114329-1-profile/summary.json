@@ -1,0 +1,166 @@
+{
+  "schema": "lep.qwen-profile-summary.v1",
+  "run_id": "ci-47042114329-1-profile",
+  "status": "completed",
+  "fetch_exit": 0,
+  "model_sha256": "31db9797248620627b127c47c75caa76ec2ce9b7de9dc0f2faca02ba59615818",
+  "exit_code": 0,
+  "samples_sha256": "0c341aef3342b5cc6103f9e988ce62a096c20f203ff093cb3959ce7a238c7298",
+  "layers_sha256": "54aa57b9555fb9ca5d78f6e6668adf9b0d600a505fbe1cf79aeda66c4fc0ac4f",
+  "pairs": [
+    {
+      "pair": 0,
+      "plain_seconds": 1.989170424000008,
+      "profiled_seconds": 2.0642906219999304,
+      "overhead_ratio": 1.037764586228295
+    },
+    {
+      "pair": 1,
+      "plain_seconds": 2.009096220999936,
+      "profiled_seconds": 2.069705896000073,
+      "overhead_ratio": 1.0301676317772233
+    },
+    {
+      "pair": 2,
+      "plain_seconds": 1.9990635669999506,
+      "profiled_seconds": 2.0651851569999735,
+      "overhead_ratio": 1.0330762818609383
+    },
+    {
+      "pair": 3,
+      "plain_seconds": 2.0010667960000887,
+      "profiled_seconds": 2.0689307209999583,
+      "overhead_ratio": 1.033913872907952
+    },
+    {
+      "pair": 4,
+      "plain_seconds": 1.9950274669998862,
+      "profiled_seconds": 2.157628762999991,
+      "overhead_ratio": 1.0815032868918963
+    }
+  ],
+  "median_overhead_ratio": 1.033913872907952,
+  "overhead_gate_pass": true,
+  "logits_equal": true,
+  "stages": [
+    "embedding",
+    "attention_norm",
+    "attn_q",
+    "attn_k",
+    "attn_v",
+    "qk_norms",
+    "rope",
+    "kv_append",
+    "gqa",
+    "attn_output",
+    "attn_residual",
+    "ffn_norm",
+    "ffn_gate",
+    "ffn_up",
+    "swiglu",
+    "ffn_down",
+    "ffn_residual",
+    "final_norm",
+    "lm_head"
+  ],
+  "stage_ranking": [
+    {
+      "stage": "attn_v",
+      "seconds": 2.221626352999749,
+      "share_of_profiled_wall": 0.21309049583318596
+    },
+    {
+      "stage": "lm_head",
+      "seconds": 2.1075411360001794,
+      "share_of_profiled_wall": 0.20214784770297733
+    },
+    {
+      "stage": "ffn_down",
+      "seconds": 1.3184786599992435,
+      "share_of_profiled_wall": 0.12646378227614818
+    },
+    {
+      "stage": "ffn_up",
+      "seconds": 1.269870570998819,
+      "share_of_profiled_wall": 0.1218014673136801
+    },
+    {
+      "stage": "ffn_gate",
+      "seconds": 1.2499226250008064,
+      "share_of_profiled_wall": 0.1198881313029551
+    },
+    {
+      "stage": "attn_output",
+      "seconds": 0.9056098529997598,
+      "share_of_profiled_wall": 0.08686287518446593
+    },
+    {
+      "stage": "attn_q",
+      "seconds": 0.8248292659994263,
+      "share_of_profiled_wall": 0.07911468867490537
+    },
+    {
+      "stage": "attn_k",
+      "seconds": 0.4207038660006788,
+      "share_of_profiled_wall": 0.04035241807605304
+    },
+    {
+      "stage": "gqa",
+      "seconds": 0.05725086000046531,
+      "share_of_profiled_wall": 0.00549129880814699
+    },
+    {
+      "stage": "swiglu",
+      "seconds": 0.02009172200126841,
+      "share_of_profiled_wall": 0.0019271264934411316
+    },
+    {
+      "stage": "kv_append",
+      "seconds": 0.011823657998718318,
+      "share_of_profiled_wall": 0.00113408320985522
+    },
+    {
+      "stage": "rope",
+      "seconds": 0.007366437001394388,
+      "share_of_profiled_wall": 0.0007065624293804166
+    },
+    {
+      "stage": "qk_norms",
+      "seconds": 0.004962290000037228,
+      "share_of_profiled_wall": 0.00047596520231595974
+    },
+    {
+      "stage": "ffn_norm",
+      "seconds": 0.0018600870006366677,
+      "share_of_profiled_wall": 0.0001784129274138908
+    },
+    {
+      "stage": "attention_norm",
+      "seconds": 0.0016096159999392512,
+      "share_of_profiled_wall": 0.00015438864013516822
+    },
+    {
+      "stage": "ffn_residual",
+      "seconds": 0.0004823699989060515,
+      "share_of_profiled_wall": 4.626721415289022e-05
+    },
+    {
+      "stage": "attn_residual",
+      "seconds": 0.0003885180001361732,
+      "share_of_profiled_wall": 3.726526433094769e-05
+    },
+    {
+      "stage": "final_norm",
+      "seconds": 6.475699984775929e-05,
+      "share_of_profiled_wall": 6.2112610374811e-06
+    },
+    {
+      "stage": "embedding",
+      "seconds": 5.678600012970492e-05,
+      "share_of_profiled_wall": 5.446711103189524e-06
+    }
+  ],
+  "total_profiled_wall_seconds": 10.425741158999926,
+  "total_accounted_stage_seconds": 10.424539431000142,
+  "accounted_fraction": 0.9998847345256843
+}

@@ -1,0 +1,102 @@
+{
+  "schema": "lep.qwen-profile-run.v1",
+  "run_id": "ci-47042114329-1-profile",
+  "created_utc": "2026-12-03T05:23:18.365511+00:00",
+  "commit": "3f0d2db8538ebad1d0b34571aa791fd469bfaed2",
+  "model": {
+    "tag": "qwen3:0.6b-q8_0",
+    "manifest_id_prefix": "f6358994266d",
+    "gguf_sha256": "31db9797248620627b127c47c75caa76ec2ce9b7de9dc0f2faca02ba59615818",
+    "status": "declared by local Ollama; actual bytes not yet verified"
+  },
+  "token_ids": [
+    151644,
+    872,
+    198,
+    9707,
+    0,
+    151645
+  ],
+  "backend": "V0002 AVX2 Q8",
+  "contrast": "opt-in stage timers vs no timers",
+  "warmup_pairs": 1,
+  "pairs": 5,
+  "order": "AB,BA,AB,BA,AB",
+  "context": 128,
+  "threads": 1,
+  "stages": [
+    "embedding",
+    "attention_norm",
+    "attn_q",
+    "attn_k",
+    "attn_v",
+    "qk_norms",
+    "rope",
+    "kv_append",
+    "gqa",
+    "attn_output",
+    "attn_residual",
+    "ffn_norm",
+    "ffn_gate",
+    "ffn_up",
+    "swiglu",
+    "ffn_down",
+    "ffn_residual",
+    "final_norm",
+    "lm_head"
+  ],
+  "time_unit": "seconds",
+  "binary_sha256": "ff44cd54d666775579a7dbadf045879d997935845debb5deb745dbc4790731cb",
+  "source_sha256": {
+    "src/qwen06.c": "475b26670972b1038be3c6046e360f9f9e5c740be1e0f7e0f372a68257f419ad",
+    "src/transformer.c": "4352c82e95d6c49d65c9cb87a9b294f4d40c380e09863d6cd9cc007fc810d3f1",
+    "src/matvec_avx2.c": "4b8f336e248fad14deb2944de6634c2b2cac3d7a42911e38302900c8cd52d169",
+    "src/q8_avx2.c": "211e6576c8befb764c0269c2caf68dbee000fdd8fe15b6a792a35052220f56dc",
+    "include/lep/qwen_profile.h": "56d447ee1fd171a1efcca6316d8e068b28ee33399cf075de067447dc9e6dd04b",
+    "benchmarks/qwen-profile/r001/profile.c": "5fe2707c3a47bbb153c137733d1fe966d5760bac16dfc6ae84281ed75f68e5b5",
+    "benchmarks/qwen-forward/r001/tokens.h": "b6c1830972d6bdc4888365ce10ac0fa8b63548f5b22a9879f3a003a97a35c529",
+    "tools/run_forward_profile.py": "83f12858839c6321b271a78aacc7446f481a9b4ac00c5618121effdbfdc89d0c",
+    "tools/run_forward_pair.py": "c0aba75036bdc1fc5860b28a3b155e87a6768dd984ab84c79b49c0a5ad670c8d",
+    "references/lock.json": "f36f43e20db8812b191bdea17fc473b7ad77a3f4140992a7a1006d9ae8bb75fa"
+  },
+  "build_config": [
+    "CMAKE_BUILD_TYPE:STRING=Release",
+    "CMAKE_C_COMPILER:STRING=/usr/bin/gcc",
+    "CMAKE_C_COMPILER_AR:FILEPATH=/usr/bin/gcc-ar-13",
+    "CMAKE_C_COMPILER_RANLIB:FILEPATH=/usr/bin/gcc-ranlib-13",
+    "CMAKE_C_FLAGS:STRING=",
+    "CMAKE_C_FLAGS_DEBUG:STRING=-g",
+    "CMAKE_C_FLAGS_MINSIZEREL:STRING=-Os -DNDEBUG",
+    "CMAKE_C_FLAGS_RELEASE:STRING=-O3 -DNDEBUG",
+    "CMAKE_C_FLAGS_RELWITHDEBINFO:STRING=-O2 -g -DNDEBUG",
+    "CMAKE_C_COMPILER-ADVANCED:INTERNAL=1",
+    "CMAKE_C_COMPILER_AR-ADVANCED:INTERNAL=1",
+    "CMAKE_C_COMPILER_RANLIB-ADVANCED:INTERNAL=1",
+    "CMAKE_C_FLAGS-ADVANCED:INTERNAL=1",
+    "CMAKE_C_FLAGS_DEBUG-ADVANCED:INTERNAL=1",
+    "CMAKE_C_FLAGS_MINSIZEREL-ADVANCED:INTERNAL=1",
+    "CMAKE_C_FLAGS_RELEASE-ADVANCED:INTERNAL=1",
+    "CMAKE_C_FLAGS_RELWITHDEBINFO-ADVANCED:INTERNAL=1"
+  ],
+  "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+  "cpu": {
+    "cpu family": "6",
+    "model": "173",
+    "model name": "Intel(R) Xeon(R) 6975P-C",
+    "stepping": "1",
+    "flags": "fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ss ht syscall nx pdpe1gb rdtscp lm constant_tsc arch_perfmon rep_good nopl xtopology nonstop_tsc cpuid aperfmperf tsc_known_freq pni pclmulqdq monitor vmx ssse3 fma cx16 pdcm pcid sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand hypervisor lahf_lm abm 3dnowprefetch cpuid_fault ssbd ibrs ibpb stibp ibrs_enhanced tpr_shadow flexpriority ept vpid ept_ad fsgsbase tsc_adjust bmi1 avx2 smep bmi2 erms invpcid avx512f avx512dq rdseed adx smap avx512ifma clflushopt clwb avx512cd sha_ni avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves avx_vnni avx512_bf16 wbnoinvd ida arat vnmi avx512vbmi umip pku ospke waitpkg avx512_vbmi2 gfni vaes vpclmulqdq avx512_vnni avx512_bitalg tme avx512_vpopcntdq rdpid bus_lock_detect cldemote movdiri movdir64b md_clear serialize amx_bf16 avx512_fp16 amx_tile amx_int8 flush_l1d arch_capabilities"
+  },
+  "logical_cpus": 4,
+  "physical_reference": false,
+  "ci": {
+    "GITHUB_RUN_ID": "47042114329",
+    "GITHUB_RUN_ATTEMPT": "1",
+    "RUNNER_OS": "Linux",
+    "ImageOS": "ubuntu24",
+    "ImageVersion": "20261122.23.1"
+  },
+  "gates": {
+    "correctness": "same full-logit fingerprint and checksum each pair/token",
+    "overhead": "median profiled/plain <=1.05; otherwise diagnostic only"
+  }
+}
