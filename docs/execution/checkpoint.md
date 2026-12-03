@@ -52,7 +52,7 @@ The archive command rewrote `evidence/append-only` once for privacy; do not fast
 ## Current verification
 
 - PR #8 current code: native `47031241432` success (GCC/Clang/MSVC/ASan+UBSan), paired model `47031241474` success, Windows package `47031241601` success. Previous initial paired model `47030988233` success.
-- Historical scalar/llama diagnostic `46917461453` negative recorded; an unchanged gate re-executes in PR CI and may remain red. This is not a failure of AVX2 exact scalar matching.
+- Historical scalar/llama diagnostic `46917461453` negative recorded. The rerun **`47031241626` finished failure**: identical samples SHA256 `2b8cf5fe8e9c80a0798071db6cfdf4a0be0ebfd59639db66715132a06b167525`, unchanged 4.6998% maximum hidden relative L2 and gate failure; its raw-evidence exporter also failed because the diagnostic stderr exceeds the 64 KiB export limit. This is not a failure of AVX2 exact scalar matching.
 - Windows physical script syntax and build verified in CI; **end-to-end physical execution of this new script not yet verified**.
 - Package artifact ID `15683347862` (retention finite). The saved `LEP-SOURCE-COMMIT.txt` reflects the CI pull-request merge ref; use bundle SHA256 and workflow run for source provenance.
 
