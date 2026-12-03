@@ -1,38 +1,69 @@
-# Checkpoint — Low-End Performance
+# Checkpoint — Low-End Performance (Long-lasting Turn 02)
 
-Actualizado: 2026-12-02, turno iniciado aprox. 12:06 Santiago. Este índice mutable no es evidencia primaria. Fuente de verdad de runs: `evidence/append-only:results/`; no sobrescribir archivos de run. Main permanece en planificación; no se han mergeado PRs.
+**Updated:** 2026-12-03 (UTC). Owner: Limen, Development; collaboration: Hernán. Mutable navigation, **not primary experiment evidence**. Always consult live Git HEAD/PR/CI before new work. Plan: `main:docs/execution/accumulative-program.md`. No merges to main. No remote operations on AL-LOW-END-01.
 
-## Reanudación
-Leer main:docs/execution/accumulative-program.md y docs/research/qwen3-0.6b.md, y este checkpoint en la rama evidence/append-only. Consultar los heads y CI reales antes de modificar. No repetir referencias ya verificadas. Se consultaron protocolos y operations/BOOTSTRAP-code-development-and-verification.md, ci-cost-policy.md de VSlices; no apareció un procedimiento independiente con nombre exacto autonomous-execution. No C#, ni acciones remotas sobre AL-LOW-END-01.
+## What was completed
 
-## Ramas y estado comprobado
-| PR | Rama | HEAD observado | CI |
+1. Reconstructed branch graph and old checkpoint. Existing PRs #1–#7 are still open with their original base relationships.
+2. Recovered 174 layer/normalization trace samples of the historical negative scalar vs llama.cpp differential, with source provenance and no artificial acceptance threshold change.
+3. Implemented **PR #8**, standalone AVX2 Q8 MatVec candidate V0002 behind explicit backend dispatch. Original scalar `lep_matvec`, quantizer, Q8 scalar dot and r001 workload unchanged. AVX2 runtime feature guard.
+4. Synthetic Q8 MatVec tests for dimensions 1024/2048/3072, plus GCC, Clang, MSVC, Clang ASan/UBSan native CI **success**.
+5. New benchmark **r002**, model Q8 hash `31db9797248620627b127c47c75caa76ec2ce9b7de9dc0f2faca02ba59615818`, 6 tokens, 5 AB/BA pairs, 1 warmup pair. Two distinct CI executions **passed**: 60/60 full-logit fingerprints match scalar (151,936 logits/token) and 5/5 paired sequence wins in each.
+6. Versioned, immutable small CI evidence from both paired runs archived byte-exact on `evidence/append-only`. Historical scalar forward and negative numerical differential also archived from Actions artifact after checking official SHA256 and samples.
+7. Windows x64 MSVC package `qwen-avx2-scalar-paired-windows-x64` built and syntax checked in successful CI. Contains EXE, PowerShell driver, source commit identity and SHA256SUMS. User needs to run it on AL-LOW-END-01; physical speedup not yet established.
+
+## Real branch / PR map
+
+| PR | Head branch | Observed revision | Status |
 |---|---|---|---|
-| [1](https://github.com/HernanFAR/low-end-performance/pull/1) | research/benchmark-foundations | 832372d93c3e6b376755f5a19ceaa728275f8db1 | 46912110913,46913241366 success |
-| [2](https://github.com/HernanFAR/low-end-performance/pull/2) | research/gguf-inventory | dc6f118fe1b97d8c1ac65f9539af3f3ae2b527d0 | 46914374468,46914373944 success |
-| [3](https://github.com/HernanFAR/low-end-performance/pull/3) | research/q8-distribution | 139a03af248bd8bc81aa77e3c732180192dbdd58 | 46915113884,46915113747 success |
-| [4](https://github.com/HernanFAR/low-end-performance/pull/4) | research/ggml-reference | ee4081e9e0596a5ddc4b191716c5e902dd7e1e1a | 46916086070 success; 46916086029 running (dot step passed, llama-bench building) |
-| [5](https://github.com/HernanFAR/low-end-performance/pull/5) | research/transformer-reference | 68e9876d1c0ad8f23ef522605a6eca2676a6b291 | 46916445422 queued/in progress |
+| #1 | `research/benchmark-foundations` | `832372d93c3e6b376755f5a19ceaa728275f8db1` | native baseline / AVX2 microbench |
+| #2 | `research/gguf-inventory` | `dc6f118fe1b97d8c1ac65f9539af3f3ae2b527d0` | model inventory locked |
+| #3 | `research/q8-distribution` | `139a03af248bd8bc81aa77e3c732180192dbdd58` | distribution, alias candidate |
+| #4 | `research/ggml-reference` | `ee4081e9e0596a5ddc4b191716c5e902dd7e1e1a` | pinned b12734 GGML/llama benchmark |
+| #5 | `research/transformer-reference` | `ed719f1dc820152e9ab1048aad6dc2c731d09979` | scalar ops / primitive baselines |
+| #6 | `research/qwen-forward` | `4d4ef2e25b3d15cacc68213d6393df1101ee8000` | full scalar forward; GGML differential negative |
+| #7 | `research/physical-lab` | `d5fbb561897bdaff0c388086b22703b657fc1b88` | Windows CPU/GPU characterization and b12734 llama package |
+| #8 | `research/qwen-avx2` | `90bf2941db9c0877841db882463e8221b3ac8c6d` | AVX2 variant, paired r002, Windows package |
 
-PR stack: 1→2; 3 and 4 branch independently from 2; 5 from 4. Preserve composability when integrating. No force push or merge to main without distinct decision.
+PR dependency graph: #1→#2→#4→#5→#6→#7; #3 independently from #2; **#8 independently from #6**. The dedicated evidence branch is NOT a code dependency. New AVX2 commit is a candidate, not merged to main.
 
-Archive head prior to checkpoint: bec5748c52a912a09811dde1a61cf314b7a43869. 125 files of raw run evidence/excerpt, 1 results README. Prior commits 80ca0a9,12de35e,799ba33,31e4f22,bec5748. Each exported byte verified by git blob SHA before appending; failure runs preserved. CI artifacts retention finite; no durable binaries yet.
+## Measured experimental outcomes
 
-## Task status
-- A01 verified documentary inventory, no physical execution. A02 source pinned: Ollama v0.40.19 actually references b12734/52f6e0247a5a7b0aecaa8e70ac128f6942899c4c, patch recorded; b12758 independent. Exact Q8 public bytes verified SHA256 31db...5818; FP16 declared not verified yet.
-- A03/A04 verified C17 GCC/Clang/MSVC and ASan/UBSan. A05 verified append-only small evidence and collision regression; large binary durability unresolved. A06 verified restricted GGUF v3 reader r002. A07 verified Q8, FP16 pending.
-- A08 active direct GGML and full model baseline. A09 active/verified synthetic r001/r002 harness, upstream differential ongoing. A10 ready.
-- B01 verified Q8/F16/F32 formats and half conversion. B02 scalar dot and AVX2 exact for full signed int8; scalar quantizer corrected r004 after payload-offset failure; native CI success, direct upstream job in progress.
-- B03/B04/B05/B06 active: C scalar operators implemented, not yet verified; test and baseline timings still pending. B07 onward not yet implemented.
-- C01 verified limited v0002 vs scalar v0001 in CI: 3.83–4.91x medians, all 81 pairs favorable. Not claimed faster than GGML or physical. C02 onward ready subject to graph.
-- D01 verified on actual blob: 311 tensors, 170 Q8, 28 F16,113 F32; 751632384 stored parameters. 722206720 Q8 values, -128 absent, zeros 5537594, zero blocks/scales and nonfinite scales all 0. Entropy 7.67562545 bits/code and 7.86030395 bits/scale; variable width layouts tested by size estimation all expand. embedding/output exact 165306368 bytes each, 0 different. This enables alias candidate, not removal of output compute. D02 ready; D03+ per graph.
-- E–I no implementation yet; no physical GPU access. Continue independently where enabled.
+| Evidence | Result | Scope |
+|---|---|---|
+| Scalar Qwen physical r001 | 0.995 and 0.909 tokens/s | two AL-LOW-END-01 sequences; 6 fixed tokens |
+| llama.cpp physical b12734 Q8 | ~25.185 tokens/s, 4 threads decode | 128 synthetic decode tokens; **different protocol** |
+| Paired Qwen r002 `ci-47030988233-1-pair` | **1.9211×** median paired sequence speedup; 5/5 wins, exact full logits | GitHub Linux runner |
+| Paired Qwen r002 `ci-47031241474-1-pair` | **1.6229×** median paired sequence speedup; 5/5 wins, exact full logits | GitHub Linux runner, separate execution |
+| Numerical differential r001 `ci-46917461453-1-diff` | **failed diagnostic gate**; max hidden relative L2 ~4.70%, token position1 RMSE 0.157 >0.15 | scalar vs pinned llama.cpp |
 
-## Negative evidence
-GGUF r001 (46913794669) failed by requiring general.parameter_count; Ollama synthesizes it, fixed by derived count; r002 passed. Quantizer r001 (46915583090 and 46915582735) failed by writing code at b[i] rather than b[i+2]; fixed with r004 benchmark and GGML r002 run. Preserve both.
-## Next exact actions
-1. Verify PR4 job 46916086029 completion, archive raw GGML/full model measurements (and failures) plus native rechecks (46916086070). No candidate accepted against upstream until baseline measured.
-2. Inspect PR5 native CI 46916445422, fix genuine failures via new revisions, then implement the predeclared primitive timing harness, record results.
-3. Compose B07/B08 real-token layer and forward reference, compare logits against llama.cpp C API; use deterministic token IDs and preserve full diagnostic metrics. Benchmark before optimization.
-4. D02 investigate exact scale packing or embedding alias; C01 next candidate only after upstream reference archived. E02 Vulkan/Lavapipe in parallel when appropriate.
-5. Keep checkpoint updated, preserve all work. No promise of background continuation or duration; workflows already launched may complete after turn.
+**Never** interpolate a physical AVX2 speedup from CI or compare these workloads as if identical. Two independent CI runs show meaningful run-to-run variation. The r001 numerical gate was not relaxed or reclassified as successful. See `docs/research/numerical-divergence-r001.md`.
+
+### Evidence paths
+
+- `results/qwen-paired/r002/ci-47030988233-1-pair/` — exact 4 exported files incl. 60 timing samples.
+- `results/qwen-paired/r002/ci-47031241474-1-pair/` — independent exact repeat.
+- `results/qwen-forward/r001/ci-46917461453-1-bench/` — historical scalar CI samples.
+- `results/qwen-differential/r001/ci-46917461453-1-diff/` — original negative differential samples; full stderr (202,044 bytes) only in upstream CI artifact, SHA256 in `stderr-provenance.json`.
+- `results/physical/al-low-end-01/incoming/` — four verified, privacy-scrubbed public physical ZIPs. Original raw ZIPs are not in current history of `evidence/append-only`; external clones/cache not guaranteed removed.
+
+The archive command rewrote `evidence/append-only` once for privacy; do not fast-forward it from outdated local history without explicit reconciliation.
+
+## Current verification
+
+- PR #8 current code: native `47031241432` success (GCC/Clang/MSVC/ASan+UBSan), paired model `47031241474` success, Windows package `47031241601` success. Previous initial paired model `47030988233` success.
+- Historical scalar/llama diagnostic `46917461453` negative recorded; an unchanged gate re-executes in PR CI and may remain red. This is not a failure of AVX2 exact scalar matching.
+- Windows physical script syntax and build verified in CI; **end-to-end physical execution of this new script not yet verified**.
+- Package artifact ID `15683347862` (retention finite). The saved `LEP-SOURCE-COMMIT.txt` reflects the CI pull-request merge ref; use bundle SHA256 and workflow run for source provenance.
+
+## Next exact actions (new turn)
+
+1. Optional: physical run of Windows AVX2 paired package. It hashes the existing local Ollama blob and writes one evidence ZIP, preserving original. Only the user operates AL-LOW-END-01. Compare physical paired ratios and note thermal/power conditions.
+2. Diagnose the numerical mismatch in the original scalar reference **stage by stage**, using upstream callback names in Qwen3: `attn_norm`, `Qcur_normed`, `Kcur_normed`, `Qcur`, `Kcur`, `Vcur`, `ffn_inp`, `ffn_norm`, `ffn_out`; first hidden divergence is visible by layer 0. Do not alter r001 tolerance.
+3. Profile Q8 activation quantization, scale decode, row reduction, F16 and memory. Benchmark before introducing F16C or new micro-kernels; preserve both V0001 and V0002.
+4. Explore OpenCL Q8 MatVec as separate mathematical experiment on Gen9.5 only after a pinned reference; CI can verify build, physical GPU compatibility requires user execution.
+5. Keep CI/evidence/checkpoint updated. No driver/BIOS modifications, no self-hosted runner, no physical performance claim without actual hardware.
+
+## Stop decision for this turn
+
+A coherent increment was achieved and independently verified: **whole-model AVX2 backend with exact scalar output and positive paired CI speedups**, Windows transfer package and durable negative/positive evidence. End the long-lasting turn here rather than expanding to speculative GPU drivers or unmeasured optimizations.
