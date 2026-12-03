@@ -1,0 +1,8 @@
+{
+  "source_workflow_run": 46917461453,
+  "source_artifact": 15625116294,
+  "source_artifact_sha256": "baeb34ed4ff5436412abbee2ddc7dd5bbeef2087d1a335c102c34eefedae8158",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderr_size": 0,
+  "stderr_exclusion": "Full stderr remains in finite-retention Actions artifact; not duplicated into public Git evidence."
+}

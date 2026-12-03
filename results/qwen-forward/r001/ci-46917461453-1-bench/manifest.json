@@ -1,0 +1,75 @@
+{
+  "schema": "lep.qwen-forward-run.v1",
+  "run_id": "ci-46917461453-1-bench",
+  "kind": "bench",
+  "commit": "8a1c2235e5ac65ad1d702bd9aff628e35f1bdab2",
+  "upstream_commit": null,
+  "model": {
+    "tag": "qwen3:0.6b-q8_0",
+    "manifest_id_prefix": "f6358994266d",
+    "gguf_sha256": "31db9797248620627b127c47c75caa76ec2ce9b7de9dc0f2faca02ba59615818",
+    "status": "declared by local Ollama; actual bytes not yet verified"
+  },
+  "token_ids": [
+    151644,
+    872,
+    198,
+    9707,
+    0,
+    151645
+  ],
+  "context": 128,
+  "threads": 1,
+  "binary_sha256": "ec3935fc84aad319ef341b27ed29347e26903ffa2d2b511d1f13c505b4ade0c4",
+  "source_sha256": {
+    "src/qwen06.c": "4c02c6d67c663425526f336c6b14c83cb9cc3ede7daf06acee8e904c21344aaa",
+    "src/transformer.c": "4352c82e95d6c49d65c9cb87a9b294f4d40c380e09863d6cd9cc007fc810d3f1",
+    "src/q8_quant.c": "8b0fbb6abffd20c5f09f7cdc9230b12d966fc104063a6ab5516dd3b57e8da0c8",
+    "src/q8_scalar.c": "450b70b75c8479e133f4f5dea348acc08a43fefa8992ff891a8b5992a8e15255",
+    "src/gguf.c": "aa73c5116631a502d961a570ad2298145c16a070f15740cefa1e716e2a3a03b6",
+    "src/qwen_inventory.c": "56da2474927161ac865334ef0cc00be6ef059b8c466f496c5fd3cbe262ac6824",
+    "include/lep/qwen06.h": "69f8eebed12d82ec1761a676901e1be0387081004761ccccea50aeabea42edfc",
+    "include/lep/transformer.h": "09709eda2e5d274b2f242b4a610be0f2afa69f53ddbe51cdfd2b79f9ea8c4f33",
+    "benchmarks/qwen-forward/r001/tokens.h": "b6c1830972d6bdc4888365ce10ac0fa8b63548f5b22a9879f3a003a97a35c529",
+    "benchmarks/qwen-forward/r001/bench.c": "e3fae26cc5c8a8a05874f46ca6253a3281bea124423b4533c7c2dc6a7d72bb0d",
+    "docs/research/qwen-forward-r001.md": "cbf983c706977cc9f82a0a3cf33a21ebb410129190d88555b27948ce494fa76c",
+    "tools/run_forward.py": "b4c508439cc86f5fc1c0b85c835108347d145dbcb436dd206be30611795b61c9",
+    "references/lock.json": "f36f43e20db8812b191bdea17fc473b7ad77a3f4140992a7a1006d9ae8bb75fa"
+  },
+  "build_config": [
+    "CMAKE_BUILD_TYPE:STRING=Release",
+    "CMAKE_C_COMPILER:STRING=/usr/bin/gcc",
+    "CMAKE_C_COMPILER_AR:FILEPATH=/usr/bin/gcc-ar-13",
+    "CMAKE_C_COMPILER_RANLIB:FILEPATH=/usr/bin/gcc-ranlib-13",
+    "CMAKE_C_FLAGS:STRING=",
+    "CMAKE_C_FLAGS_DEBUG:STRING=-g",
+    "CMAKE_C_FLAGS_MINSIZEREL:STRING=-Os -DNDEBUG",
+    "CMAKE_C_FLAGS_RELEASE:STRING=-O3 -DNDEBUG",
+    "CMAKE_C_FLAGS_RELWITHDEBINFO:STRING=-O2 -g -DNDEBUG",
+    "CMAKE_C_COMPILER-ADVANCED:INTERNAL=1",
+    "CMAKE_C_COMPILER_AR-ADVANCED:INTERNAL=1",
+    "CMAKE_C_COMPILER_RANLIB-ADVANCED:INTERNAL=1",
+    "CMAKE_C_FLAGS-ADVANCED:INTERNAL=1",
+    "CMAKE_C_FLAGS_DEBUG-ADVANCED:INTERNAL=1",
+    "CMAKE_C_FLAGS_MINSIZEREL-ADVANCED:INTERNAL=1",
+    "CMAKE_C_FLAGS_RELEASE-ADVANCED:INTERNAL=1",
+    "CMAKE_C_FLAGS_RELWITHDEBINFO-ADVANCED:INTERNAL=1"
+  ],
+  "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+  "cpu": {
+    "cpu family": "6",
+    "model": "173",
+    "model name": "Intel(R) Xeon(R) 6975P-C",
+    "stepping": "1",
+    "flags": "fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ss ht syscall nx pdpe1gb rdtscp lm constant_tsc arch_perfmon rep_good nopl xtopology nonstop_tsc cpuid aperfmperf tsc_known_freq pni pclmulqdq monitor vmx ssse3 fma cx16 pdcm pcid sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand hypervisor lahf_lm abm 3dnowprefetch cpuid_fault ssbd ibrs ibpb stibp ibrs_enhanced tpr_shadow flexpriority ept vpid ept_ad fsgsbase tsc_adjust bmi1 avx2 smep bmi2 erms invpcid avx512f avx512dq rdseed adx smap avx512ifma clflushopt clwb avx512cd sha_ni avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves avx_vnni avx512_bf16 wbnoinvd ida arat vnmi avx512vbmi umip pku ospke waitpkg avx512_vbmi2 gfni vaes vpclmulqdq avx512_vnni avx512_bitalg tme avx512_vpopcntdq rdpid bus_lock_detect cldemote movdiri movdir64b md_clear serialize amx_bf16 avx512_fp16 amx_tile amx_int8 flush_l1d arch_capabilities"
+  },
+  "logical_cpus": 4,
+  "physical_reference": false,
+  "ci": {
+    "GITHUB_RUN_ID": "46917461453",
+    "GITHUB_RUN_ATTEMPT": "1",
+    "RUNNER_OS": "Linux",
+    "ImageOS": "ubuntu24",
+    "ImageVersion": "20261129.29.1"
+  }
+}

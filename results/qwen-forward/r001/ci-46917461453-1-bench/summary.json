@@ -1,0 +1,49 @@
+{
+  "schema": "lep.qwen-forward-summary.v1",
+  "run_id": "ci-46917461453-1-bench",
+  "kind": "bench",
+  "status": "completed",
+  "fetch_exit": 0,
+  "verified_model_sha256": "31db9797248620627b127c47c75caa76ec2ce9b7de9dc0f2faca02ba59615818",
+  "exit_code": 0,
+  "samples_sha256": "acc7b59e028cbcbfdfd96d5b8a1a3d1c68e986b135b9de609af2ae5da2f8379c",
+  "groups": [
+    {
+      "position": 0,
+      "token": 151644,
+      "median_seconds": 0.5252994269999931,
+      "checksum": -89903.41359545363
+    },
+    {
+      "position": 1,
+      "token": 872,
+      "median_seconds": 0.5277070589999937,
+      "checksum": -181062.0299392789
+    },
+    {
+      "position": 2,
+      "token": 198,
+      "median_seconds": 0.5277535040000032,
+      "checksum": 62911.399948668506
+    },
+    {
+      "position": 3,
+      "token": 9707,
+      "median_seconds": 0.5288750039999854,
+      "checksum": -173162.14286393966
+    },
+    {
+      "position": 4,
+      "token": 0,
+      "median_seconds": 0.5276025759999925,
+      "checksum": -229137.5995029464
+    },
+    {
+      "position": 5,
+      "token": 151645,
+      "median_seconds": 0.5309335340000132,
+      "checksum": 663103.6902455773
+    }
+  ],
+  "median_sequence_seconds": 3.1701024849999726
+}
