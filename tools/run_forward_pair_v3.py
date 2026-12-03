@@ -77,8 +77,9 @@ def main():
                     raise ValueError("bad benchmark measurements")
                 grouped[mode]=rows
             for i in range(6):
-                if grouped["avx2"][i]["logits_fnv64"]!=grouped["avx2_f16c"][i]["logits_fnv64"] or
-                   grouped["avx2"][i]["checksum"]!=grouped["avx2_f16c"][i]["checksum"]:raise ValueError("logit identity mismatch")
+                if (grouped["avx2"][i]["logits_fnv64"]!=grouped["avx2_f16c"][i]["logits_fnv64"] or
+                    grouped["avx2"][i]["checksum"]!=grouped["avx2_f16c"][i]["checksum"]):
+                    raise ValueError("logit identity mismatch")
             base=sum(x["seconds"] for x in grouped["avx2"])
             candidate=sum(x["seconds"] for x in grouped["avx2_f16c"])
             pairs.append({"pair":pair,"avx2_seconds":base,"avx2_f16c_seconds":candidate,
