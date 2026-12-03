@@ -1,0 +1,55 @@
+name: Archive first negative Qwen matched-stage run
+on:
+  push:
+    branches: [evidence/append-only]
+    paths:
+      - '.github/workflows/archive-stage-failure.yml'
+permissions:
+  contents: write
+  actions: read
+jobs:
+  archive:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: evidence/append-only
+      - name: Recover original failure, verify SHA256 and preserve all raw bytes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15689695584/zip" > "$RUNNER_TEMP/stage-r002-failure.zip"
+          echo "7fd8f88184425fdb0d9c5e7df4157d1053ae8cca2a1f5b3be811681283799236  $RUNNER_TEMP/stage-r002-failure.zip" | sha256sum -c -
+          python3 - "$RUNNER_TEMP/stage-r002-failure.zip" <<'PY'
+          import pathlib,hashlib,sys,json,zipfile
+          archive=pathlib.Path(sys.argv[1])
+          rel="qwen-stage-diff/r002/ci-47042397193-1-stage/"
+          dest=pathlib.Path("results")/rel
+          if dest.exists():raise RuntimeError("Collision: immutable negative run already archived")
+          with zipfile.ZipFile(archive) as zip:
+              expected={rel+n for n in ("manifest.json","samples.jsonl","summary.json","stderr.log")}
+              actual={x.filename for x in zip.infolist() if not x.is_dir()}
+              if actual!=expected:raise RuntimeError("Unexpected artifact file inventory")
+              data={n:zip.read(rel+n) for n in ("manifest.json","samples.jsonl","summary.json","stderr.log")}
+          manifest=json.loads(data["manifest.json"]);summary=json.loads(data["summary.json"])
+          if summary.get("run_id")!="ci-47042397193-1-stage" or summary.get("status")!="incomplete":raise RuntimeError("Unexpected provenance")
+          if hashlib.sha256(data["samples.jsonl"]).hexdigest()!=summary.get("samples_sha256"):raise RuntimeError("Evidence checksum mismatch")
+          if hashlib.sha256(data["stderr.log"]).hexdigest()!="fd74db74389dca0ecf8d6f1e8be5593b1a316e9f9844b7b34a5f1f93149af67e":raise RuntimeError("stderr checksum mismatch")
+          if len(data["stderr.log"])!=202167:raise RuntimeError("stderr size mismatch")
+          dest.mkdir(parents=True,exist_ok=False)
+          for name,raw in data.items():(dest/name).write_bytes(raw)
+          (dest/"artifact-provenance.json").write_text(json.dumps({
+            "workflow_run":47042397193,"artifact_id":15689695584,
+            "artifact_sha256":hashlib.sha256(archive.read_bytes()).hexdigest(),
+            "status":"negative-incomplete-diagnostic","source":"original GitHub Actions artifact",
+            "stderr_full_preserved":True
+          },indent=2)+"\n",encoding="utf-8")
+          PY
+          git config user.name "evidence-archive-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- results/qwen-stage-diff/r002/ci-47042397193-1-stage
+          git commit -m "Archive original negative stage differential r002 including complete raw stderr"
+          git push origin HEAD:refs/heads/evidence/append-only
