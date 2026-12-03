@@ -20,12 +20,16 @@ int lep_qwen_layer_step(const lep_qwen_layer *layer,float h[LEP_QW_H],
 typedef struct lep_qwen_model lep_qwen_model;
 typedef struct lep_qwen_context lep_qwen_context;
 typedef int (*lep_qwen_trace)(void *user,unsigned layer,const float *x,size_t count);
+/* Diagnostic-only observability: matched internal stages, not a profiling API. */
+typedef int (*lep_qwen_stage_trace)(void *user,unsigned layer,const char *stage,
+                                     const float *x,size_t count);
 /* Model maps the same validated file descriptor read-only. Caller verifies SHA externally. */
 lep_qwen_model *lep_qwen_model_open(const char *path,char *error,size_t error_cap);
 void lep_qwen_model_close(lep_qwen_model *m);
 lep_qwen_context *lep_qwen_context_new(const lep_qwen_model *m,size_t capacity);
 void lep_qwen_context_free(lep_qwen_context *c);
 void lep_qwen_context_reset(lep_qwen_context *c);
+void lep_qwen_context_set_stage_trace(lep_qwen_context *c,lep_qwen_stage_trace trace,void *user);
 size_t lep_qwen_position(const lep_qwen_context *c);
 /* layer trace 0..27 after residual; 28 = final normalization. logits NULL skips head. */
 int lep_qwen_step(lep_qwen_context *c,uint32_t token,float *logits,size_t logits_count,
