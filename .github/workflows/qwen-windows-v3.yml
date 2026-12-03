@@ -1,0 +1,44 @@
+name: Windows LEPR V0003 physical research package
+on:
+  pull_request:
+    paths:
+      - 'tools/qwen-physical-pair-v3.ps1'
+      - 'tools/qwen-physical-profile.ps1'
+      - '.github/workflows/qwen-windows-v3.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - run: cmake -S . -B build -A x64
+      - run: cmake --build build --config Release --target qwen_forward_pair_v3 qwen_forward_profile test_f16c test_qwen_profile --parallel 2
+      - run: ctest --test-dir build -C Release -R "f16c_matvec_contract|qwen_profile_contract" --output-on-failure
+      - shell: pwsh
+        run: |
+          $scripts=@("tools/qwen-physical-pair-v3.ps1","tools/qwen-physical-profile.ps1")
+          New-Item -ItemType Directory -Path dist -Force | Out-Null
+          foreach($script in $scripts){
+            $tokens=$null;$errors=$null
+            [System.Management.Automation.Language.Parser]::ParseFile((Join-Path $PWD $script),[ref]$tokens,[ref]$errors) | Out-Null
+            if($errors.Count -gt 0){throw ($errors | Out-String)}
+            Copy-Item $script dist/
+          }
+          foreach($binary in @("qwen_forward_pair_v3.exe","qwen_forward_profile.exe")){
+            $path=Join-Path $PWD ("build/bin/"+$binary)
+            if(!(Test-Path $path)){throw "Missing $binary"}
+            Copy-Item $path dist/
+          }
+          Copy-Item docs/research/lepr-v0003-physical-package.md dist/README.md
+          Set-Content dist/LEP-SOURCE-COMMIT.txt ((git rev-parse HEAD).Trim())
+          Get-ChildItem dist -File | Get-FileHash -Algorithm SHA256 |
+            ForEach-Object {"$($_.Hash) $($_.Path | Split-Path -Leaf)"} |
+            Set-Content dist/SHA256SUMS.txt
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: LEPR-V0003-Windows-physical-research
+          path: dist/
+          retention-days: 90

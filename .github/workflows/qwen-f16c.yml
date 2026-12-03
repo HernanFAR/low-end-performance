@@ -1,0 +1,36 @@
+name: Qwen AVX2 versus F16C r003
+on:
+  pull_request:
+    paths:
+      - 'src/matvec_f16c.c'
+      - 'src/cpu_features.c'
+      - 'include/lep/matvec_f16c.h'
+      - 'benchmarks/qwen-forward/r003/**'
+      - 'tools/run_forward_pair_v3.py'
+      - '.github/workflows/qwen-f16c.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  pair:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=gcc
+      - run: cmake --build build --target qwen_forward_pair_v3 test_f16c --parallel 2
+      - run: ctest --test-dir build -R f16c_matvec_contract --output-on-failure
+      - run: python tools/run_forward_pair_v3.py --build build --run-id ci-${{ github.run_id }}-${{ github.run_attempt }}-f16c
+      - name: Read-only evidence export
+        if: always()
+        run: python tools/export_ci_evidence.py --root results-local
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: qwen-v3-f16c-${{ github.run_id }}-${{ github.run_attempt }}
+          path: results-local/
+          if-no-files-found: warn
+          retention-days: 90

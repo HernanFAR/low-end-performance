@@ -17,7 +17,7 @@ typedef struct {
 int lep_qwen_layer_step(const lep_qwen_layer *layer,float h[LEP_QW_H],
                         uint16_t *cache_k,uint16_t *cache_v,size_t capacity,
                         size_t pos,lep_qwen_workspace *work);
-typedef enum { LEP_QWEN_SCALAR=0, LEP_QWEN_AVX2=1 } lep_qwen_backend;
+typedef enum { LEP_QWEN_SCALAR=0, LEP_QWEN_AVX2=1, LEP_QWEN_AVX2_F16C=2 } lep_qwen_backend;
 /* Explicit dispatch; unsupported ISA never executes AVX2 instructions. */
 int lep_qwen_backend_available(lep_qwen_backend backend);
 int lep_qwen_layer_step_backend(const lep_qwen_layer *layer,float h[LEP_QW_H],
