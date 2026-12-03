@@ -1,6 +1,6 @@
 #define _POSIX_C_SOURCE 200809L
 #include "lep/qwen_profile.h"
-#include "../qwen-forward/r001/tokens.h"
+#include "../../qwen-forward/r001/tokens.h"
 #include <math.h>
 #include <stdint.h>
 #include <stdio.h>
