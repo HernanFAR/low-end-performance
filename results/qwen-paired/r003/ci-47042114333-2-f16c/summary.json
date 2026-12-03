@@ -1,0 +1,54 @@
+{
+  "schema": "lep.qwen-paired-summary.v2",
+  "run_id": "ci-47042114333-2-f16c",
+  "status": "completed-accepted",
+  "fetch_exit": 0,
+  "model_sha256": "31db9797248620627b127c47c75caa76ec2ce9b7de9dc0f2faca02ba59615818",
+  "exit_code": 0,
+  "samples_sha256": "194ff85015de5b22848c2e1b42f8a1056386e4d3a75ead2daf9a51c9eefc1c54",
+  "pairs": [
+    {
+      "pair": 0,
+      "avx2_seconds": 1.272311915000003,
+      "avx2_f16c_seconds": 0.8191445010000038,
+      "speedup": 1.5532203578816397,
+      "candidate_faster": true
+    },
+    {
+      "pair": 1,
+      "avx2_seconds": 1.265847643999983,
+      "avx2_f16c_seconds": 0.8188316580000006,
+      "speedup": 1.5459192761205895,
+      "candidate_faster": true
+    },
+    {
+      "pair": 2,
+      "avx2_seconds": 1.271499987999995,
+      "avx2_f16c_seconds": 0.8184979060000046,
+      "speedup": 1.553455395156488,
+      "candidate_faster": true
+    },
+    {
+      "pair": 3,
+      "avx2_seconds": 1.2793389749999875,
+      "avx2_f16c_seconds": 0.8111777599999996,
+      "speedup": 1.577137636268514,
+      "candidate_faster": true
+    },
+    {
+      "pair": 4,
+      "avx2_seconds": 1.274804686000003,
+      "avx2_f16c_seconds": 0.8277394519999959,
+      "speedup": 1.5401038127635476,
+      "candidate_faster": true
+    }
+  ],
+  "median_paired_speedup": 1.5532203578816397,
+  "favorable_pairs": 5,
+  "logits_equal": true,
+  "median_seconds_per_sequence": {
+    "avx2": 1.272311915000003,
+    "avx2_f16c": 0.8188316580000006
+  },
+  "accepted": true
+}
