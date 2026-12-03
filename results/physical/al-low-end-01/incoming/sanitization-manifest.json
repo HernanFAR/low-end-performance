@@ -1,0 +1,53 @@
+{
+  "schema": "lep.physical-privacy.v1",
+  "records": [
+    {
+      "original": "r001.zip",
+      "original_sha256": "752ce8864867eedeee25bd60004f6577c51117414826f9c8cadd86e1556f1be4",
+      "public": "r001-public.zip",
+      "public_sha256": "f357bacbba9bd85e95cc885ebcc2860fbda0ee629a42a48c70dde3638904acb3",
+      "redactions": []
+    },
+    {
+      "original": "20261202T235229Z-97c41024e8ab4be8abc5526a8108b8fb.zip",
+      "original_sha256": "91335f7ab26e25ebd1579874be51d6d4a362fe5533c2373e6675e1c4fec5bed3",
+      "public": "20261202T235229Z-97c41024e8ab4be8abc5526a8108b8fb-public.zip",
+      "public_sha256": "bbe9cba3ebb3243cf627c0ada292d3b6df3b8c29bfa9ce8f38c2c481caa81793",
+      "redactions": []
+    },
+    {
+      "original": "20261202T235328Z-2308f18080404e2e8ef3ed03b2ce08b1.zip",
+      "original_sha256": "fb6d50e78b3ccce67c17d009676e6630b17f345ad8432ae177b91af65f55cbbe",
+      "public": "20261202T235328Z-2308f18080404e2e8ef3ed03b2ce08b1-public.zip",
+      "public_sha256": "984bdb2f9d0b49ddeadf1975e028492fe3e4401eb714729e55534f7c500f3611",
+      "redactions": [
+        {
+          "entry": "vulkan.txt",
+          "depth": 0,
+          "kind": "UUID-LUID",
+          "count": 6
+        }
+      ]
+    },
+    {
+      "original": "results-local.zip",
+      "original_sha256": "34087889b94a02b9206241f87501c7183ca6f80a28b76302bdbd80efb970ce4e",
+      "public": "results-local-public.zip",
+      "public_sha256": "69202ce1b265c9030af4139a0a765e2458ac8521c5e28f44ebf1252dbf77c7d8",
+      "redactions": [
+        {
+          "entry": "results-local/llama-physical/r001/20261203T021446Z-932176cc793f402b95155ae8d1a3756c/cpu.stdout.txt",
+          "depth": 0,
+          "kind": "profile-path",
+          "count": 12
+        },
+        {
+          "entry": "cpu.stdout.txt",
+          "depth": 1,
+          "kind": "profile-path",
+          "count": 12
+        }
+      ]
+    }
+  ]
+}
