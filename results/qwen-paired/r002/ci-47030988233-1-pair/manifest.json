@@ -1,0 +1,80 @@
+{
+  "schema": "lep.qwen-paired-run.v1",
+  "run_id": "ci-47030988233-1-pair",
+  "created_utc": "2026-12-03T03:52:50.975402+00:00",
+  "commit": "3e59b4330d8aa588e0a37da612f60fce641f7a80",
+  "model": {
+    "tag": "qwen3:0.6b-q8_0",
+    "manifest_id_prefix": "f6358994266d",
+    "gguf_sha256": "31db9797248620627b127c47c75caa76ec2ce9b7de9dc0f2faca02ba59615818",
+    "status": "declared by local Ollama; actual bytes not yet verified"
+  },
+  "token_ids": [
+    151644,
+    872,
+    198,
+    9707,
+    0,
+    151645
+  ],
+  "context": 128,
+  "variants": {
+    "scalar": "V0001",
+    "avx2": "V0002"
+  },
+  "pairs": 5,
+  "warmup_pairs": 1,
+  "order": "AB, BA, AB, BA, AB; same model and thread",
+  "binary_sha256": "a0a4775cf0ee66d7e62a81853e41e7cb733f5cc680a479f44110e8971ac5860a",
+  "source_sha256": {
+    "src/qwen06.c": "5edca9a721f3fa7b7b0511d8fd375284c7ad3c679f03b3bd173aaad52eb26f68",
+    "src/matvec_avx2.c": "4b8f336e248fad14deb2944de6634c2b2cac3d7a42911e38302900c8cd52d169",
+    "src/q8_avx2.c": "211e6576c8befb764c0269c2caf68dbee000fdd8fe15b6a792a35052220f56dc",
+    "src/q8_scalar.c": "450b70b75c8479e133f4f5dea348acc08a43fefa8992ff891a8b5992a8e15255",
+    "src/transformer.c": "4352c82e95d6c49d65c9cb87a9b294f4d40c380e09863d6cd9cc007fc810d3f1",
+    "src/q8_quant.c": "8b0fbb6abffd20c5f09f7cdc9230b12d966fc104063a6ab5516dd3b57e8da0c8",
+    "include/lep/qwen06.h": "12b23eeba273293733d79217123d4efc00a6881a7e8f4a83d0cf78154bf5abf3",
+    "include/lep/matvec_avx2.h": "2ed1747dafd9d3315b2e158fe1d7fd544711bc5556501c88ed12043b54a87198",
+    "benchmarks/qwen-forward/r002/paired.c": "1ed8e29541f9393bb5093574eac4559edbe141415da763ac9bb9dfb7f82b11b5",
+    "benchmarks/qwen-forward/r001/tokens.h": "b6c1830972d6bdc4888365ce10ac0fa8b63548f5b22a9879f3a003a97a35c529",
+    "tools/run_forward_pair.py": "c0aba75036bdc1fc5860b28a3b155e87a6768dd984ab84c79b49c0a5ad670c8d",
+    "references/lock.json": "f36f43e20db8812b191bdea17fc473b7ad77a3f4140992a7a1006d9ae8bb75fa"
+  },
+  "build_config": [
+    "CMAKE_BUILD_TYPE:STRING=Release",
+    "CMAKE_C_COMPILER:STRING=/usr/bin/gcc",
+    "CMAKE_C_COMPILER_AR:FILEPATH=/usr/bin/gcc-ar-13",
+    "CMAKE_C_COMPILER_RANLIB:FILEPATH=/usr/bin/gcc-ranlib-13",
+    "CMAKE_C_FLAGS:STRING=",
+    "CMAKE_C_FLAGS_DEBUG:STRING=-g",
+    "CMAKE_C_FLAGS_MINSIZEREL:STRING=-Os -DNDEBUG",
+    "CMAKE_C_FLAGS_RELEASE:STRING=-O3 -DNDEBUG",
+    "CMAKE_C_FLAGS_RELWITHDEBINFO:STRING=-O2 -g -DNDEBUG",
+    "CMAKE_C_COMPILER-ADVANCED:INTERNAL=1",
+    "CMAKE_C_COMPILER_AR-ADVANCED:INTERNAL=1",
+    "CMAKE_C_COMPILER_RANLIB-ADVANCED:INTERNAL=1",
+    "CMAKE_C_FLAGS-ADVANCED:INTERNAL=1",
+    "CMAKE_C_FLAGS_DEBUG-ADVANCED:INTERNAL=1",
+    "CMAKE_C_FLAGS_MINSIZEREL-ADVANCED:INTERNAL=1",
+    "CMAKE_C_FLAGS_RELEASE-ADVANCED:INTERNAL=1",
+    "CMAKE_C_FLAGS_RELWITHDEBINFO-ADVANCED:INTERNAL=1"
+  ],
+  "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+  "cpu": {
+    "cpu family": "25",
+    "model": "1",
+    "model name": "AMD EPYC 7763 64-Core Processor",
+    "stepping": "1",
+    "flags": "fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ht syscall nx mmxext fxsr_opt pdpe1gb rdtscp lm constant_tsc rep_good nopl tsc_reliable nonstop_tsc cpuid extd_apicid aperfmperf tsc_known_freq pni pclmulqdq ssse3 fma cx16 pcid sse4_1 sse4_2 movbe popcnt aes xsave avx f16c rdrand hypervisor lahf_lm cmp_legacy svm cr8_legacy abm sse4a misalignsse 3dnowprefetch osvw topoext vmmcall fsgsbase bmi1 avx2 smep bmi2 erms invpcid rdseed adx smap clflushopt clwb sha_ni xsaveopt xsavec xgetbv1 xsaves user_shstk clzero xsaveerptr rdpru arat npt nrip_save tsc_scale vmcb_clean flushbyasid decodeassists pausefilter pfthreshold v_vmsave_vmload umip vaes vpclmulqdq rdpid fsrm"
+  },
+  "logical_cpus": 4,
+  "physical_reference": false,
+  "ci": {
+    "GITHUB_RUN_ID": "47030988233",
+    "GITHUB_RUN_ATTEMPT": "1",
+    "RUNNER_OS": "Linux",
+    "ImageOS": "ubuntu24",
+    "ImageVersion": "20261122.23.1"
+  },
+  "acceptance": "Exact equality of all 151936 logits each step; at least 4/5 sequence pairs faster for AVX2 and median paired speedup >=1.05; no physical claim."
+}
