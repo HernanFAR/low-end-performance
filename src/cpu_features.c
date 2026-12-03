@@ -19,3 +19,18 @@ int lep_cpu_avx2(void) {
 #else
 int lep_cpu_avx2(void) { return 0; }
 #endif
+
+#if defined(_MSC_VER) && (defined(_M_X64) || defined(_M_IX86))
+int lep_cpu_f16c(void) {
+    int r[4];
+    __cpuid(r,1);
+    return lep_cpu_avx2() && (((unsigned)r[2]&(1u<<29))!=0);
+}
+#elif (defined(__GNUC__) || defined(__clang__)) && (defined(__x86_64__) || defined(__i386__))
+int lep_cpu_f16c(void) {
+    __builtin_cpu_init();
+    return lep_cpu_avx2() && __builtin_cpu_supports("f16c")!=0;
+}
+#else
+int lep_cpu_f16c(void){return 0;}
+#endif

@@ -9,6 +9,9 @@
 #include "lep/matvec_avx2.h"
 #include "lep/q8_avx2.h"
 #endif
+#if defined(LEP_QW_F16C)
+#include "lep/matvec_f16c.h"
+#endif
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -79,12 +82,21 @@ int lep_qwen_backend_available(lep_qwen_backend backend){
 #if defined(LEP_QW_AVX2)
     if(backend==LEP_QWEN_AVX2)return lep_cpu_avx2();
 #endif
+#if defined(LEP_QW_F16C)
+    if(backend==LEP_QWEN_AVX2_F16C)return lep_cpu_f16c();
+#endif
     return 0;
 }
 static int project(const lep_matrix *m,const float *x,float *y,lep_qwen_workspace *w,lep_qwen_backend backend){
     if(backend==LEP_QWEN_SCALAR)return lep_matvec(m,x,y,w->scratch,sizeof w->scratch);
 #if defined(LEP_QW_AVX2)
     if(backend==LEP_QWEN_AVX2)return lep_matvec_avx2(m,x,y,w->scratch,sizeof w->scratch);
+#endif
+#if defined(LEP_QW_F16C)
+    if(backend==LEP_QWEN_AVX2_F16C)
+        return m->type==LEP_GGUF_F16?
+            lep_matvec_f16c(m,x,y,w->scratch,sizeof w->scratch):
+            lep_matvec_avx2(m,x,y,w->scratch,sizeof w->scratch);
 #endif
     return 0;
 }
