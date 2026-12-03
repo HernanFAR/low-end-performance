@@ -44,6 +44,6 @@ try {
  RunNative "cpu" @("-m",$Model,"-p","128,512","-n","128","-t",$threadsArg,"-ngl","0","-r","3","-b","512","-ub","128","-ctk","f16","-ctv","f16","-fa","off","--repack","1","-o","json")
 } finally {
  $manifest | ConvertTo-Json -Depth 7 | Set-Content (Join-Path $out "manifest.json") -Encoding utf8
- $zip="$out.zip";Compress-Archive -LiteralPath (Join-Path $out "*") -DestinationPath $zip -ErrorAction Stop
+ $zip="$out.zip";Compress-Archive -Path (Join-Path $out "*") -DestinationPath $zip -ErrorAction Stop
  Write-Host "Evidence ZIP: $zip"
 }
