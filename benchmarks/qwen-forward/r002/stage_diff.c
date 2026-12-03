@@ -17,7 +17,7 @@ static const size_t dims[STAGES]={
     LEP_QW_H,LEP_QW_H,LEP_QW_Q,LEP_QW_H,LEP_QW_Q,LEP_QW_H,
     LEP_QW_H,LEP_QW_H,LEP_QW_H,LEP_QW_H
 };
-typedef struct { float x[STAGES][NMAX]; unsigned seen[STAGES]; } stage_capture;
+typedef struct { float x[STAGES][NMAX]; unsigned seen[STAGES], repeated[STAGES]; } stage_capture;
 static int lookup(const char *stage) {
     for(int i=0;i<STAGES;++i)if(!strcmp(stage,names[i]))return i;
     return -1;
@@ -45,8 +45,11 @@ static bool upstream_trace(struct ggml_tensor *node,bool ask,void *u) {
     if(ask)return i>=0;
     if(i<0)return true;
     stage_capture *r=u;
+    /* The pinned scheduler may invoke a callback more than once for the same
+       named tensor. Preserve the first observed value and count repetitions. */
+    if(r->seen[i]){++r->repeated[i];return true;}
     if(node->type!=GGML_TYPE_F32||ggml_nelements(node)!=(int64_t)dims[i]||
-       !ggml_is_contiguous(node)||r->seen[i]){
+       !ggml_is_contiguous(node)){
         fprintf(stderr,"unsupported upstream stage=%s type=%d elements=%lld contiguous=%d seen=%u\n",
            ggml_get_name(node),(int)node->type,(long long)ggml_nelements(node),
            ggml_is_contiguous(node),r->seen[i]);
@@ -121,7 +124,7 @@ int main(int argc,char **argv) {
                        &max_abs,&rmse,&rel_l2,&cosine,&n_diff))goto done;
             printf("{\"kind\":\"stage\",\"position\":%u,\"token\":%u,\"layer\":0,\"stage\":\"%s\",\"size\":%zu,\"max_abs\":%.17g,\"rmse\":%.17g,\"relative_l2\":%.17g,\"cosine\":%.17g,\"bitwise_different\":%zu}\n",
                     pos,lep_forward_tokens[pos],names[stage],dims[stage],
-                    max_abs,rmse,rel_l2,cosine,n_diff);
+                    max_abs,rmse,rel_l2,cosine,n_diff,ref->repeated[stage]);
             fflush(stdout);
         }
     }
