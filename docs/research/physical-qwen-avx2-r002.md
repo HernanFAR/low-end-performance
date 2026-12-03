@@ -36,7 +36,7 @@ Las diez comparaciones cumplieron el gate predefinido (al menos 4/5 pares favora
 
 Ambos `summary.json` informan `status=completed`, `accepted=true`, `bitwise_logits_equal=true`, `exit_code=0`. Se comprobaron localmente los 120 registros JSONL, identidad de tokens, pares completos, segundos positivos y finitos, checksums de resultados y bytes de los miembros ZIP internos. `stderr.log` es vacío en ambos.
 
-**Estado de archivo:** este documento conserva el índice y los resultados derivados. Los ZIP originales de esta captura no se incluyeron en este commit y deben publicarse por separado, conservando exactamente los SHA-256 indicados. Los bytes originales se encuentran en el adjunto de la conversación; no afirmar que son recuperables desde GitHub hasta comprobar su presencia.
+**Estado de archivo (actualizado el 2026-12-03):** ambos ZIP originales están publicados en `evidence/append-only:results/physical/al-low-end-01/qwen-paired/r002/`. Se verificaron sus SHA-256, tamaños y Git blob SHA1 contra las capturas: primera ejecución blob `97d29d8e4e08f41c9ec5143b9340e2f5bb68d469` (2815 bytes); segunda `f0251469df1756dd943b5bbee7ab461b684f7334` (2820 bytes). La observación original «pendiente de subir» quedó supersedida por esa comprobación. Los ZIP de origen ya son evidencia primaria recuperable desde la rama.
 
 ## Interpretación y límites
 
