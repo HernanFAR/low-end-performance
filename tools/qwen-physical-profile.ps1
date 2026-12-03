@@ -60,11 +60,11 @@ try{
    else{throw "Unknown profiler row"}
  }
  if($samples.Count -ne 60 -or $layers.Count -ne 140){throw "Incomplete capture"}
- $utf8=New-Object System.Text.UTF8Encoding($false)
+ $utf8=[System.Text.UTF8Encoding]::new($false)
  [System.IO.File]::WriteAllLines((Join-Path $out "samples.jsonl"),$sampleLines.ToArray(),$utf8)
  [System.IO.File]::WriteAllLines((Join-Path $out "layers.jsonl"),$layerLines.ToArray(),$utf8)
  $pairs=@()
- $totals=New-Object 'double[]' $stages.Count
+ $totals=[double[]]::new($stages.Count)
  for($p=0;$p -lt 5;$p++){
    $plain=@($samples | Where-Object {$_.pair -eq $p -and $_.mode -eq "plain"} | Sort-Object position)
    $profiled=@($samples | Where-Object {$_.pair -eq $p -and $_.mode -eq "profiled"} | Sort-Object position)
@@ -84,7 +84,8 @@ try{
  }
  $sorted=@($pairs | ForEach-Object {$_.overhead_ratio} | Sort-Object)
  $wall=($pairs | Measure-Object -Property profiled_seconds -Sum).Sum
- $rank=@(for($j=0;$j -lt $stages.Count;$j++){@{stage=$stages[$j];seconds=$totals[$j];share_of_profiled_wall=$totals[$j]/$wall}} | Sort-Object seconds -Descending)
+ $rank=@(for($j=0;$j -lt $stages.Count;$j++){@{stage=$stages[$j];seconds=$totals[$j];share_of_profiled_wall=$totals[$j]/$wall}})
+ $rank=@($rank | Sort-Object seconds -Descending)
  $summary.pairs=$pairs
  $summary.median_overhead_ratio=$sorted[2]
  $summary.overhead_gate_pass=($sorted[2] -le 1.05)
