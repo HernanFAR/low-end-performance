@@ -1,0 +1,7 @@
+{
+  "workflow_run": 47043211093,
+  "artifact_id": 15688569452,
+  "source_artifact_sha256": "af6a0f92db66a734f09b07410d23edb05f5ae1112ba94c02372676f4bbc19f63",
+  "source_status": "native-diagnostic-success; evidence-export step failed on >64KiB stderr",
+  "original_stderr_retained": true
+}
