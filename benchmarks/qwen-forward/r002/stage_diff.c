@@ -122,7 +122,7 @@ int main(int argc,char **argv) {
             }
             if(!report(own->x[stage],ref->x[stage],dims[stage],
                        &max_abs,&rmse,&rel_l2,&cosine,&n_diff))goto done;
-            printf("{\"kind\":\"stage\",\"position\":%u,\"token\":%u,\"layer\":0,\"stage\":\"%s\",\"size\":%zu,\"max_abs\":%.17g,\"rmse\":%.17g,\"relative_l2\":%.17g,\"cosine\":%.17g,\"bitwise_different\":%zu}\n",
+            printf("{\"kind\":\"stage\",\"position\":%u,\"token\":%u,\"layer\":0,\"stage\":\"%s\",\"size\":%zu,\"max_abs\":%.17g,\"rmse\":%.17g,\"relative_l2\":%.17g,\"cosine\":%.17g,\"bitwise_different\":%zu,\"upstream_duplicate_callbacks\":%u}\n",
                     pos,lep_forward_tokens[pos],names[stage],dims[stage],
                     max_abs,rmse,rel_l2,cosine,n_diff,ref->repeated[stage]);
             fflush(stdout);
