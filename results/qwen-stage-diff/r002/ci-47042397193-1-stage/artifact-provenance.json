@@ -1,0 +1,8 @@
+{
+  "workflow_run": 47042397193,
+  "artifact_id": 15689695584,
+  "artifact_sha256": "7fd8f88184425fdb0d9c5e7df4157d1053ae8cca2a1f5b3be811681283799236",
+  "status": "negative-incomplete-diagnostic",
+  "source": "original GitHub Actions artifact",
+  "stderr_full_preserved": true
+}

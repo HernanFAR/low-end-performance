@@ -1,0 +1,10 @@
+{
+  "schema": "lep.qwen-stage-diff-summary.v1",
+  "run_id": "ci-47042397193-1-stage",
+  "status": "incomplete",
+  "fetch_exit": 0,
+  "model_sha256": "31db9797248620627b127c47c75caa76ec2ce9b7de9dc0f2faca02ba59615818",
+  "exit_code": 1,
+  "samples_sha256": "8176574815073f953977304dd95d79e27b6e3733d055ee35af105b87b5e9503e",
+  "error": "incomplete stage capture; see stderr"
+}

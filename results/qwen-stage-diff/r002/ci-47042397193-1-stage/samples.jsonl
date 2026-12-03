@@ -1,0 +1,1 @@
+{"kind":"stage","position":0,"token":151644,"layer":0,"stage":"attn_norm","size":1024,"max_abs":2.384185791015625e-07,"rmse":1.3677764515790265e-08,"relative_l2":2.6278427469998183e-08,"cosine":0.99999999999999956,"bitwise_different":317}
