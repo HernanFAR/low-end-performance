@@ -1,0 +1,57 @@
+name: Archive successful Qwen r002 stage diagnostic
+on:
+  push:
+    branches: [evidence/append-only]
+    paths:
+      - '.github/workflows/archive-stage-observed.yml'
+permissions:
+  contents: write
+  actions: read
+jobs:
+  archive:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: evidence/append-only
+      - name: Recover matched first-layer measurement including stderr
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15688569452/zip" > "$RUNNER_TEMP/qwen-stage-r002.zip"
+          echo "af6a0f92db66a734f09b07410d23edb05f5ae1112ba94c02372676f4bbc19f63  $RUNNER_TEMP/qwen-stage-r002.zip" | sha256sum -c -
+          python3 - "$RUNNER_TEMP/qwen-stage-r002.zip" <<'PY'
+          import pathlib,hashlib,json,zipfile,sys
+          archive=pathlib.Path(sys.argv[1])
+          rel="qwen-stage-diff/r002/ci-47043211093-1-stage/"
+          dest=pathlib.Path("results")/rel
+          if dest.exists():raise RuntimeError("Immutable run collision: will not overwrite")
+          names=("manifest.json","samples.jsonl","summary.json","stderr.log")
+          with zipfile.ZipFile(archive) as z:
+            expected={rel+x for x in names}
+            seen={x.filename for x in z.infolist() if not x.is_dir()}
+            if seen!=expected:raise RuntimeError("Unexpected source inventory")
+            data={name:z.read(rel+name) for name in names}
+          summary=json.loads(data["summary.json"])
+          if summary.get("run_id")!="ci-47043211093-1-stage" or summary.get("status")!="completed-diagnostic" or summary.get("exit_code")!=0:raise RuntimeError("Invalid run status")
+          if hashlib.sha256(data["samples.jsonl"]).hexdigest()!=summary.get("samples_sha256"):raise RuntimeError("Wrong sample hash")
+          if len(data["samples.jsonl"].splitlines())!=20:raise RuntimeError("Unexpected number of samples")
+          if len(data["stderr.log"])!=202044 or hashlib.sha256(data["stderr.log"]).hexdigest()!="4861ff3279e9589e75454d3fd7b5b5cfbd06777745989f1bd70baf216b29f0a1":raise RuntimeError("stderr mismatch")
+          dest.mkdir(parents=True,exist_ok=False)
+          for name,raw in data.items():(dest/name).write_bytes(raw)
+          (dest/"artifact-provenance.json").write_text(json.dumps({
+            "workflow_run":47043211093,
+            "artifact_id":15688569452,
+            "source_artifact_sha256":hashlib.sha256(archive.read_bytes()).hexdigest(),
+            "source_status":"native-diagnostic-success; evidence-export step failed on >64KiB stderr",
+            "original_stderr_retained":True
+          },indent=2)+"\n",encoding="utf-8")
+          PY
+          git config user.name "evidence-archive-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- results/qwen-stage-diff/r002/ci-47043211093-1-stage
+          git commit -m "Archive real first-layer Qwen/GGML r002 stage observations with raw full stderr"
+          git push origin HEAD:refs/heads/evidence/append-only
