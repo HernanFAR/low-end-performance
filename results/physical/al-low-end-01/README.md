@@ -4,7 +4,7 @@ Repositorio: `HernanFAR/low-end-performance`. Rama documental: **`evidence/appen
 
 ## Dónde subir
 
-**Subir los ZIP originales en [incoming/](incoming/)** mediante GitHub → Add file → Upload files, seleccionando la rama `evidence/append-only`. No sustituir un ZIP existente ni reutilizar un nombre de ejecución. Posteriormente, indexar y, si procede, extraer los datos en las carpetas específicas del experimento.
+**Los cuatro ZIP originales ya están presentes en [incoming/](incoming/)**, cargados mediante GitHub en el commit `8e2c77059e4d7df669715cc69b3ff909ad69d2f0`. Su contenido binario fue comparado con los archivos recibidos utilizando la identidad Git blob SHA-1: **4/4 coincidencias exactas**. No sustituir ningún ZIP existente ni reutilizar el nombre de una ejecución. Se mantiene pendiente clasificar/exponer datos derivados por experimento.
 
 Carpetas previstas:
 - [qwen-forward/r001/](qwen-forward/r001/): baseline del motor escalar; dos ejecuciones.
@@ -21,7 +21,7 @@ Carpetas previstas:
 | Caracterización, segundo intento (Vulkan completado) | `20261202T235328Z-2308f18080404e2e8ef3ed03b2ce08b1.zip` | `fb6d50e78b3ccce67c17d009676e6630b17f345ad8432ae177b91af65f55cbbe` |
 | llama.cpp referencia física (1 ejecución) | `results-local.zip` | `34087889b94a02b9206241f87501c7183ca6f80a28b76302bdbd80efb970ce4e` |
 
-Estos hashes fueron calculados sobre los ZIP recibidos; **su existencia en la tabla no significa que los ZIP ya estén subidos**.
+Estos hashes SHA-256 fueron calculados sobre los ZIP originales recibidos. Los cuatro archivos están ahora almacenados en `incoming/`; se comprobó que sus SHA-1 Git blob coinciden exactamente con los originales. Los SHA-256 declarados son reproducibles mediante descarga y `Get-FileHash`.
 
 ## Reglas de procedencia e integridad
 
@@ -35,4 +35,4 @@ Estos hashes fueron calculados sobre los ZIP recibidos; **su existencia en la ta
 
 ## Limitación actual
 
-No se realizó carga automática de estos ZIP a GitHub en esta operación. Este commit crea una superficie explícita y navegable para cargarlos, conservarlos e indexarlos sin alterar la evidencia histórica.
+Los cuatro ZIP se cargaron en GitHub por el usuario y sus identidades de blob se contrastaron con los originales. Quedan pendientes la revisión exhaustiva de privacidad, la clasificación de sus contenidos en carpetas específicas y la publicación de informes derivados. **El repositorio es público:** una eventual anonimización no borra retrospectivamente los originales del historial.
