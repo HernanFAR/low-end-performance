@@ -4,6 +4,10 @@
 #endif
 #include "lep/qwen06.h"
 #include "lep/q8_quant.h"
+#if defined(LEP_QW_AVX2)
+#include "lep/matvec_avx2.h"
+#include "lep/q8_avx2.h"
+#endif
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -27,6 +31,7 @@ struct lep_qwen_model{
 struct lep_qwen_context{
     const lep_qwen_model *model;
     size_t capacity,pos;
+    lep_qwen_backend backend;
     uint16_t *k,*v;
     float h[LEP_QW_H];
     lep_qwen_workspace work;
@@ -34,19 +39,31 @@ struct lep_qwen_context{
 static int shape(const lep_matrix *m,size_t rows,size_t cols){
     return m->rows==rows&&m->cols==cols&&lep_matrix_valid(m);
 }
-static int project(const lep_matrix *m,const float *x,float *y,lep_qwen_workspace *w){
-    return lep_matvec(m,x,y,w->scratch,sizeof w->scratch);
+int lep_qwen_backend_available(lep_qwen_backend backend){
+    if(backend==LEP_QWEN_SCALAR)return 1;
+#if defined(LEP_QW_AVX2)
+    if(backend==LEP_QWEN_AVX2)return lep_cpu_avx2();
+#endif
+    return 0;
 }
-int lep_qwen_layer_step(const lep_qwen_layer *l,float h[LEP_QW_H],
-                        uint16_t *ck,uint16_t *cv,size_t cap,size_t pos,lep_qwen_workspace *w){
-    if(!l||!h||!ck||!cv||!w||!w->scores||!cap||cap>LEP_QW_MAX_CTX||pos>=cap||w->scores_count<pos+1||
+static int project(const lep_matrix *m,const float *x,float *y,lep_qwen_workspace *w,lep_qwen_backend backend){
+    if(backend==LEP_QWEN_SCALAR)return lep_matvec(m,x,y,w->scratch,sizeof w->scratch);
+#if defined(LEP_QW_AVX2)
+    if(backend==LEP_QWEN_AVX2)return lep_matvec_avx2(m,x,y,w->scratch,sizeof w->scratch);
+#endif
+    return 0;
+}
+int lep_qwen_layer_step_backend(const lep_qwen_layer *l,float h[LEP_QW_H],
+                        uint16_t *ck,uint16_t *cv,size_t cap,size_t pos,lep_qwen_workspace *w,
+                        lep_qwen_backend backend){
+    if(!lep_qwen_backend_available(backend)||!l||!h||!ck||!cv||!w||!w->scores||!cap||cap>LEP_QW_MAX_CTX||pos>=cap||w->scores_count<pos+1||
        !shape(&l->q,LEP_QW_Q,LEP_QW_H)||!shape(&l->k,LEP_QW_H,LEP_QW_H)||
        !shape(&l->v,LEP_QW_H,LEP_QW_H)||!shape(&l->o,LEP_QW_H,LEP_QW_Q)||
        !shape(&l->gate,LEP_QW_FF,LEP_QW_H)||!shape(&l->up,LEP_QW_FF,LEP_QW_H)||
        !shape(&l->down,LEP_QW_H,LEP_QW_FF))return 0;
     if(!lep_rmsnorm(h,l->attn_norm,LEP_QW_H,1e-6f,w->norm)||
-       !project(&l->q,w->norm,w->q,w)||!project(&l->k,w->norm,w->k,w)||
-       !project(&l->v,w->norm,w->v,w))return 0;
+       !project(&l->q,w->norm,w->q,w,backend)||!project(&l->k,w->norm,w->k,w,backend)||
+       !project(&l->v,w->norm,w->v,w,backend))return 0;
     for(unsigned j=0;j<LEP_QW_QH;++j)
         if(!lep_rmsnorm(w->q+j*LEP_QW_D,l->q_norm,LEP_QW_D,1e-6f,w->q+j*LEP_QW_D))return 0;
     for(unsigned j=0;j<LEP_QW_KVH;++j)
@@ -59,13 +76,17 @@ int lep_qwen_layer_step(const lep_qwen_layer *l,float h[LEP_QW_H],
         ck[pos*LEP_QW_H+j]=k;cv[pos*LEP_QW_H+j]=v;
     }
     if(!lep_gqa(w->q,ck,cv,pos+1,LEP_QW_QH,LEP_QW_KVH,LEP_QW_D,1,w->att,w->scores,w->scores_count)||
-       !project(&l->o,w->att,w->proj,w))return 0;
+       !project(&l->o,w->att,w->proj,w,backend))return 0;
     for(unsigned i=0;i<LEP_QW_H;++i)h[i]+=w->proj[i];
     if(!lep_rmsnorm(h,l->ffn_norm,LEP_QW_H,1e-6f,w->norm)||
-       !project(&l->gate,w->norm,w->gate,w)||!project(&l->up,w->norm,w->up,w)||
-       !lep_swiglu(w->gate,w->up,LEP_QW_FF,w->gate)||!project(&l->down,w->gate,w->proj,w))return 0;
+       !project(&l->gate,w->norm,w->gate,w,backend)||!project(&l->up,w->norm,w->up,w,backend)||
+       !lep_swiglu(w->gate,w->up,LEP_QW_FF,w->gate)||!project(&l->down,w->gate,w->proj,w,backend))return 0;
     for(unsigned i=0;i<LEP_QW_H;++i){h[i]+=w->proj[i];if(!isfinite(h[i]))return 0;}
     return 1;
+}
+int lep_qwen_layer_step(const lep_qwen_layer *l,float h[LEP_QW_H],
+                        uint16_t *ck,uint16_t *cv,size_t cap,size_t pos,lep_qwen_workspace *w){
+    return lep_qwen_layer_step_backend(l,h,ck,cv,cap,pos,w,LEP_QWEN_SCALAR);
 }
 static FILE *open_file(const char *path){
 #ifdef _MSC_VER
@@ -139,14 +160,17 @@ done:
     if(!m&&error&&error_cap&&!error[0])(void)snprintf(error,error_cap,"mapping or tensor view failed");
     lep_gguf_free(&inv);fclose(f);return m;
 }
-lep_qwen_context *lep_qwen_context_new(const lep_qwen_model *m,size_t cap){
-    if(!m||!cap||cap>LEP_QW_MAX_CTX||cap>SIZE_MAX/(LEP_QW_LAYERS*LEP_QW_H*sizeof(uint16_t)))return NULL;
+lep_qwen_context *lep_qwen_context_new_backend(const lep_qwen_model *m,size_t cap,lep_qwen_backend backend){
+    if(!lep_qwen_backend_available(backend)||!m||!cap||cap>LEP_QW_MAX_CTX||cap>SIZE_MAX/(LEP_QW_LAYERS*LEP_QW_H*sizeof(uint16_t)))return NULL;
     lep_qwen_context *c=calloc(1,sizeof *c);if(!c)return NULL;
     size_t n=cap*LEP_QW_LAYERS*LEP_QW_H;
-    c->model=m;c->capacity=cap;c->k=malloc(n*sizeof(uint16_t));c->v=malloc(n*sizeof(uint16_t));
+    c->model=m;c->backend=backend;c->capacity=cap;c->k=malloc(n*sizeof(uint16_t));c->v=malloc(n*sizeof(uint16_t));
     c->work.scores=malloc(cap*sizeof(float));c->work.scores_count=cap;
     if(!c->k||!c->v||!c->work.scores){lep_qwen_context_free(c);return NULL;}
     return c;
+}
+lep_qwen_context *lep_qwen_context_new(const lep_qwen_model *m,size_t cap){
+    return lep_qwen_context_new_backend(m,cap,LEP_QWEN_SCALAR);
 }
 void lep_qwen_context_free(lep_qwen_context *c){if(c){free(c->k);free(c->v);free(c->work.scores);free(c);}}
 void lep_qwen_context_reset(lep_qwen_context *c){if(c)c->pos=0;}
@@ -157,11 +181,11 @@ int lep_qwen_step(lep_qwen_context *c,uint32_t token,float *logits,size_t count,
     if(!lep_matrix_row(&m->embedding,token,c->h))return 0;
     for(unsigned i=0;i<LEP_QW_LAYERS;++i){
         size_t off=(size_t)i*c->capacity*LEP_QW_H;
-        if(!lep_qwen_layer_step(&m->layers[i],c->h,c->k+off,c->v+off,c->capacity,c->pos,&c->work))return 0;
+        if(!lep_qwen_layer_step_backend(&m->layers[i],c->h,c->k+off,c->v+off,c->capacity,c->pos,&c->work,c->backend))return 0;
         if(trace&&!trace(user,i,c->h,LEP_QW_H))return 0;
     }
     if(!lep_rmsnorm(c->h,m->output_norm,LEP_QW_H,1e-6f,c->h))return 0;
     if(trace&&!trace(user,LEP_QW_LAYERS,c->h,LEP_QW_H))return 0;
-    if(logits&&!project(&m->output,c->h,logits,&c->work))return 0;
+    if(logits&&!project(&m->output,c->h,logits,&c->work,c->backend))return 0;
     ++c->pos;return 1;
 }

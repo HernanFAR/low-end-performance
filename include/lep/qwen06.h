@@ -17,6 +17,12 @@ typedef struct {
 int lep_qwen_layer_step(const lep_qwen_layer *layer,float h[LEP_QW_H],
                         uint16_t *cache_k,uint16_t *cache_v,size_t capacity,
                         size_t pos,lep_qwen_workspace *work);
+typedef enum { LEP_QWEN_SCALAR=0, LEP_QWEN_AVX2=1 } lep_qwen_backend;
+/* Explicit dispatch; unsupported ISA never executes AVX2 instructions. */
+int lep_qwen_backend_available(lep_qwen_backend backend);
+int lep_qwen_layer_step_backend(const lep_qwen_layer *layer,float h[LEP_QW_H],
+                         uint16_t *cache_k,uint16_t *cache_v,size_t capacity,
+                         size_t pos,lep_qwen_workspace *work,lep_qwen_backend backend);
 typedef struct lep_qwen_model lep_qwen_model;
 typedef struct lep_qwen_context lep_qwen_context;
 typedef int (*lep_qwen_trace)(void *user,unsigned layer,const float *x,size_t count);
@@ -24,6 +30,7 @@ typedef int (*lep_qwen_trace)(void *user,unsigned layer,const float *x,size_t co
 lep_qwen_model *lep_qwen_model_open(const char *path,char *error,size_t error_cap);
 void lep_qwen_model_close(lep_qwen_model *m);
 lep_qwen_context *lep_qwen_context_new(const lep_qwen_model *m,size_t capacity);
+lep_qwen_context *lep_qwen_context_new_backend(const lep_qwen_model *m,size_t capacity,lep_qwen_backend backend);
 void lep_qwen_context_free(lep_qwen_context *c);
 void lep_qwen_context_reset(lep_qwen_context *c);
 size_t lep_qwen_position(const lep_qwen_context *c);
