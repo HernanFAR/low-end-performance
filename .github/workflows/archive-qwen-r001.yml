@@ -1,0 +1,68 @@
+name: Archive historical Qwen forward and failed differential
+on:
+  push:
+    branches:
+      - evidence/append-only
+    paths:
+      - '.github/workflows/archive-qwen-r001.yml'
+permissions:
+  contents: write
+  actions: read
+jobs:
+  archival:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: evidence/append-only
+          persist-credentials: true
+      - name: Verify and archive original evidence from failed differential run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15625116294/zip" > "$RUNNER_TEMP/qwen-r001.zip"
+          echo "baeb34ed4ff5436412abbee2ddc7dd5bbeef2087d1a335c102c34eefedae8158  $RUNNER_TEMP/qwen-r001.zip" | sha256sum -c -
+          python3 - "$RUNNER_TEMP/qwen-r001.zip" <<'PY'
+          import hashlib,json,pathlib,sys,zipfile
+          p=pathlib.Path(sys.argv[1])
+          sources={
+            "qwen-forward/r001/ci-46917461453-1-bench":18,
+            "qwen-differential/r001/ci-46917461453-1-diff":181,
+          }
+          with zipfile.ZipFile(p) as z:
+            for path,n in sources.items():
+              if (pathlib.Path("results")/path).exists():
+                raise ValueError("Run path already archived; no overwrite")
+              data={}
+              for name in ("manifest.json","samples.jsonl","summary.json","stderr.log"):
+                data[name]=z.read(path+"/"+name)
+              samples=[json.loads(s) for s in data["samples.jsonl"].splitlines()]
+              if len(samples)!=n:raise ValueError("Unexpected record count: "+path)
+              summary=json.loads(data["summary.json"])
+              if summary["samples_sha256"]!=hashlib.sha256(data["samples.jsonl"]).hexdigest():
+                raise ValueError("Sample digest mismatch")
+              if summary["run_id"] not in path:
+                raise ValueError("Run identity mismatch")
+              dest=pathlib.Path("results")/path;dest.mkdir(parents=True,exist_ok=False)
+              for name in ("manifest.json","samples.jsonl","summary.json"):
+                (dest/name).write_bytes(data[name])
+              (dest/"stderr-provenance.json").write_text(json.dumps({
+                "source_workflow_run":46917461453,
+                "source_artifact":15625116294,
+                "source_artifact_sha256":hashlib.sha256(p.read_bytes()).hexdigest(),
+                "stderr_sha256":hashlib.sha256(data["stderr.log"]).hexdigest(),
+                "stderr_size":len(data["stderr.log"]),
+                "stderr_exclusion":"Full stderr remains in finite-retention Actions artifact; not duplicated into public Git evidence."
+              },indent=2)+"\n")
+          PY
+      - name: Preserve via immutable run paths
+        run: |
+          set -euo pipefail
+          git config user.name "evidence-archive-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- results/qwen-forward/r001/ci-46917461453-1-bench results/qwen-differential/r001/ci-46917461453-1-diff
+          git diff --cached --check
+          git commit -m "Archive real forward r001 and negative numerical differential evidence"
+          git push origin HEAD:refs/heads/evidence/append-only
