@@ -67,3 +67,7 @@ The archive command rewrote `evidence/append-only` once for privacy; do not fast
 ## Stop decision for this turn
 
 A coherent increment was achieved and independently verified: **whole-model AVX2 backend with exact scalar output and positive paired CI speedups**, Windows transfer package and durable negative/positive evidence. End the long-lasting turn here rather than expanding to speculative GPU drivers or unmeasured optimizations.
+
+## Continuation: first physical AVX2 validation (2026-12-03 UTC)
+
+The user supplied two actual AL-LOW-END-01 runs, each with five paired scalar/AVX2 comparisons and six fixed tokens per sequence. **Both accepted:** median 2.518319× and 2.452402×, 5/5 wins in each; all 120 per-token records have identical paired logits fingerprints and checksums. Full results and source digests: [physical-qwen-avx2-r002.md](../research/physical-qwen-avx2-r002.md). These are physical measurements (not CI). The original ZIPs remain a conversation upload, not yet committed as binary archives; do not claim durability of raw ZIP until upload verified. Next task: archive the original per-run ZIPs by SHA-256, then investigate causal source of differential with llama.cpp and profile memory/quantization.
