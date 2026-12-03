@@ -28,10 +28,10 @@ $manifest=[ordered]@{
  os=(Get-CimInstance Win32_OperatingSystem | Select-Object Caption,Version,BuildNumber);
  power=(powercfg /getactivescheme | Out-String);physical_reference=$true;steps=@{};
 }
-function RunNative([string]$name,[string[]]$args){
+function RunNative([string]$name,[string[]]$arguments){
  $stdout=Join-Path $out "$name.stdout.txt";$stderr=Join-Path $out "$name.stderr.txt"
  # Start-Process captures stderr separately, preventing native command warnings from aborting PowerShell.
- $encoded=@($args|ForEach-Object {'"'+($_.Replace('"','\"'))+'"'})
+ $encoded=@($arguments|ForEach-Object {'"'+($_.Replace('"','\"'))+'"'})
  $options=@{FilePath=$Exe;Wait=$true;PassThru=$true;NoNewWindow=$true;RedirectStandardOutput=$stdout;RedirectStandardError=$stderr}
  if($encoded.Count){$options.ArgumentList=$encoded}
  $process=Start-Process @options
