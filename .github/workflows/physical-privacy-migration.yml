@@ -1,0 +1,46 @@
+name: Physical evidence privacy migration
+on:
+  push:
+    branches:
+      - evidence/append-only
+    paths:
+      - '.github/workflows/physical-privacy-migration.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: physical-privacy-migration
+  cancel-in-progress: false
+jobs:
+  migrate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: evidence/append-only
+          fetch-depth: 0
+          persist-credentials: true
+      - name: Create and verify public derivatives
+        run: python3 tools/privacy_sanitize_physical.py
+      - name: Publish redacted files and remove originals from active tree
+        run: |
+          set -euo pipefail
+          git config user.name "evidence-privacy-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A -- results/physical/al-low-end-01
+          git diff --cached --check
+          test "$(git diff --cached --name-only --diff-filter=D | grep -c '^results/physical/al-low-end-01/incoming/.*\.zip$')" -eq 4
+          git commit -m "Replace raw physical evidence with verified redacted derivatives"
+          git push origin HEAD:refs/heads/evidence/append-only
+      - name: Rewrite evidence history to omit original ZIP blobs
+        run: |
+          set -euo pipefail
+          oldhead="$(git rev-parse HEAD)"
+          treebefore="$(git rev-parse HEAD^{tree})"
+          export FILTER_BRANCH_SQUELCH_WARNING=1
+          git filter-branch -f --index-filter "git rm -q --cached --ignore-unmatch results/physical/al-low-end-01/incoming/r001.zip results/physical/al-low-end-01/incoming/20261202T235229Z-97c41024e8ab4be8abc5526a8108b8fb.zip results/physical/al-low-end-01/incoming/20261202T235328Z-2308f18080404e2e8ef3ed03b2ce08b1.zip results/physical/al-low-end-01/incoming/results-local.zip" -- evidence/append-only
+          test "$treebefore" = "$(git rev-parse evidence/append-only^{tree})"
+          test "$(git ls-tree -r --name-only evidence/append-only | grep -c 'results/physical/al-low-end-01/incoming/.*-public\.zip')" -eq 4
+          git push --force-with-lease=refs/heads/evidence/append-only:"$oldhead" origin evidence/append-only
+          echo "Branch history rewritten; external clones/caches may retain original blobs."
