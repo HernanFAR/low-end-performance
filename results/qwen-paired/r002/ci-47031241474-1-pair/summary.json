@@ -1,0 +1,49 @@
+{
+  "schema": "lep.qwen-paired-summary.v1",
+  "run_id": "ci-47031241474-1-pair",
+  "status": "completed",
+  "fetch_exit": 0,
+  "model_sha256": "31db9797248620627b127c47c75caa76ec2ce9b7de9dc0f2faca02ba59615818",
+  "exit_code": 0,
+  "samples_sha256": "4c92a8f8062513c000f36cb3e7a604130e5f1209036b3eadc351fd800d919a35",
+  "pairs": {
+    "0": {
+      "scalar_seconds": 3.1792449829999896,
+      "avx2_seconds": 1.9590475580000657,
+      "speedup": 1.6228523753887771,
+      "avx2_faster": true
+    },
+    "1": {
+      "scalar_seconds": 3.141417686999972,
+      "avx2_seconds": 1.9597268590000283,
+      "speedup": 1.6029875145982917,
+      "avx2_faster": true
+    },
+    "2": {
+      "scalar_seconds": 3.157520628999947,
+      "avx2_seconds": 1.9376279259999762,
+      "speedup": 1.6295804713747637,
+      "avx2_faster": true
+    },
+    "3": {
+      "scalar_seconds": 3.1321934839999983,
+      "avx2_seconds": 1.9474862150000547,
+      "speedup": 1.60832639526535,
+      "avx2_faster": true
+    },
+    "4": {
+      "scalar_seconds": 3.17161384100001,
+      "avx2_seconds": 1.9337057379999862,
+      "speedup": 1.640173982355961,
+      "avx2_faster": true
+    }
+  },
+  "favorable_pairs": 5,
+  "median_paired_speedup": 1.6228523753887771,
+  "bitwise_logits_equal": true,
+  "median_seconds_per_sequence": {
+    "scalar": 3.157520628999947,
+    "avx2": 1.9474862150000547
+  },
+  "accepted": true
+}
